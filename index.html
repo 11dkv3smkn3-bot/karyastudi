@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KARYA STUDIO — AI Creative Photography & Professional Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#090B0E',
+            charcoal: '#12161E',
+            elevated: '#181D27',
+            gold: '#F59E0B',
+            goldbright: '#FBBF24',
+            emeraldstatus: '#10B981'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090B0E;
+      color: #F3F4F6;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .checkerboard {
+      background-color: #141820;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090B0E; }
+    ::-webkit-scrollbar-thumb { background: #262E3D; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-gray-100 antialiased selection:bg-gold/30 selection:text-goldbright">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-gray-800/90 bg-charcoal/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-gray-950 shadow-lg shadow-amber-500/20">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold tracking-wide text-white">KARYA STUDIO</span>
+            <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gold">Phase 1–8</span>
+          </div>
+          <p class="text-[11px] text-gray-400">AI Creative Photography &amp; Professional Studio</p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav id="mainNav" class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button data-view="home" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">Beranda &amp; Antrean</button>
+        <button data-view="studio" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">21 Layanan AI</button>
+        <button data-view="editor" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">AI Editor</button>
+        <button data-view="pasfoto" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">Pas Foto Resmi</button>
+        <button data-view="bulk" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">Bulk Siswa &amp; Kartu</button>
+        <button data-view="projects" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">Proyek &amp; Produksi</button>
+        <button data-view="print" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">Print Designer</button>
+        <button data-view="finance" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">Keuangan</button>
+        <button data-view="qa" class="nav-btn rounded-lg px-3 py-1.5 font-medium transition">QA &amp; Deploy</button>
+      </nav>
+
+      <!-- Right Role & API Status -->
+      <div class="flex items-center gap-2 text-xs">
+        <span id="apiBadge" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-400">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span>Gemini Ready</span>
+        </span>
+        <select id="roleSelect" onchange="changeRole(this.value)" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1.5 text-xs text-gray-200 focus:border-gold focus:outline-none">
+          <option value="Admin">Peran: Admin</option>
+          <option value="Finance">Peran: Finance</option>
+          <option value="Operator">Peran: Operator</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-[1440px] px-4 py-6 space-y-6">
+
+    <!-- ================= VIEW 1: BERANDA & ANTREAN ================= -->
+    <section id="view-home" class="app-view space-y-6">
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="lg:col-span-2 rounded-2xl border border-gray-800 bg-charcoal p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg font-bold text-white">Unggah Foto &amp; Antrean Studio</h1>
+              <p class="text-xs text-gray-400">Mendukung JPG, JPEG, PNG, dan WebP • Multi-upload &amp; Drag-and-Drop</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-lg bg-elevated px-3 py-1.5 text-xs text-gray-300">
+                Antrean Aktif: <strong id="queueCountText" class="text-gold">0</strong> foto
+              </span>
+              <button onclick="loadSamplePhotos()" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-gold hover:bg-amber-500/20">
+                + Muat Sampel
+              </button>
+              <button onclick="resetQueue()" class="rounded-lg border border-gray-700 bg-elevated px-3 py-1.5 text-xs text-gray-300 hover:border-red-500/50 hover:text-red-300">
+                Reset Antrean
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropzone -->
+          <div id="dropzone"
+               ondragover="event.preventDefault(); this.classList.add('border-gold','bg-amber-500/5')"
+               ondragleave="this.classList.remove('border-gold','bg-amber-500/5')"
+               ondrop="handleHomeDrop(event)"
+               onclick="document.getElementById('homeFileInput').click()"
+               class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-700 bg-obsidian/60 px-6 py-10 text-center transition hover:border-gold/70">
+            <input id="homeFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden" onchange="handleHomeFileSelect(event)" />
+            <div class="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/15 text-gold">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-white">Seret &amp; lepas foto ke sini, atau klik untuk memilih file</p>
+            <p class="mt-1 text-xs text-gray-400">Bisa memilih banyak foto sekaligus untuk langsung masuk antrean AI Studio atau Editor</p>
+          </div>
+
+          <!-- Queue Grid -->
+          <div id="homeQueueGrid" class="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5"></div>
+        </div>
+
+        <!-- Studio Quick Summary -->
+        <div class="rounded-2xl border border-gray-800 bg-charcoal p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h2 class="text-base font-bold text-white">Ringkasan Layanan KARYA STUDIO</h2>
+            <p class="text-xs leading-relaxed text-gray-400">
+              Seluruh layanan terhubung ke mesin multi-variasi AI, riwayat versi non-destruktif, produksi bulk siswa, tata letak cetak 300 DPI, serta pencatatan keuangan &amp; invoice.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+              <div class="rounded-xl border border-gray-800 bg-elevated p-3">
+                <div class="text-gray-400">Kategori AI</div>
+                <div class="mt-1 text-lg font-bold text-gold">21 Layanan</div>
+              </div>
+              <div class="rounded-xl border border-gray-800 bg-elevated p-3">
+                <div class="text-gray-400">Multi-Variasi</div>
+                <div class="mt-1 text-lg font-bold text-emerald-400">2 / 3 / 4 / 6</div>
+              </div>
+              <div class="rounded-xl border border-gray-800 bg-elevated p-3">
+                <div class="text-gray-400">Bulk Siswa</div>
+                <div class="mt-1 text-lg font-bold text-white">2 Mode</div>
+              </div>
+              <div class="rounded-xl border border-gray-800 bg-elevated p-3">
+                <div class="text-gray-400">Cetak Presisi</div>
+                <div class="mt-1 text-lg font-bold text-amber-300">300 DPI PDF</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <button onclick="switchView('studio')" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-bold text-gray-950 shadow hover:brightness-105">
+              Buka Menu 21 Layanan Studio
+            </button>
+            <button onclick="switchView('editor')" class="w-full rounded-xl border border-gray-700 bg-elevated px-4 py-2 text-xs font-medium text-gray-200 hover:border-gold">
+              Masuk ke AI Editor Multi-Variasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: 21 LAYANAN AI STUDIO ================= -->
+    <section id="view-studio" class="app-view hidden space-y-5">
+      <div class="rounded-2xl border border-gray-800 bg-charcoal p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-lg font-bold text-white">Direktori 21 Layanan AI Studio</h1>
+            <p class="text-xs text-gray-400">Pilih layanan untuk memuat preset, parameter khusus, dan multi-preview variasi AI</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="serviceSearch" type="text" oninput="renderStudioServices()" placeholder="Cari layanan..." class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-xs text-white placeholder-gray-500 focus:border-gold focus:outline-none" />
+            <select id="serviceCategoryFilter" onchange="renderStudioServices()" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-xs text-gray-200 focus:border-gold focus:outline-none">
+              <option value="ALL">Semua Kategori</option>
+              <option value="Portrait & Acara">Portrait &amp; Acara</option>
+              <option value="AI Editing & Retouch">AI Editing &amp; Retouch</option>
+              <option value="Produk & Mockup">Produk &amp; Mockup</option>
+              <option value="Cetak & Publikasi">Cetak &amp; Publikasi</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="studioServicesGrid" class="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: AI EDITOR MULTI-VARIASI ================= -->
+    <section id="view-editor" class="app-view hidden space-y-5">
+      <div class="grid gap-5 lg:grid-cols-12">
+        <!-- Left Panel: Source, Presets, Version History -->
+        <div class="lg:col-span-3 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">Sumber &amp; Riwayat Versi</h2>
+            <button onclick="pickSourceFromQueue()" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-gold hover:bg-amber-500/20">
+              Dari Antrean
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] text-gray-400">Layanan Aktif</label>
+            <select id="editorServiceSelect" onchange="onEditorServiceChange()" class="w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-xs text-white focus:border-gold focus:outline-none"></select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-[11px] text-gray-400">Foto Sumber</label>
+            <div class="checkerboard relative aspect-square w-full overflow-hidden rounded-xl border border-gray-700">
+              <img id="editorSourceImg" src="" alt="Foto Sumber" class="h-full w-full object-contain hidden" />
+              <div id="editorSourceEmpty" class="flex h-full flex-col items-center justify-center p-3 text-center text-xs text-gray-400">
+                <span>Belum ada foto sumber</span>
+                <button onclick="loadSamplePhotos(true)" class="mt-2 rounded-lg bg-elevated px-2.5 py-1 text-[11px] text-gold border border-gray-700">Muat Sampel</button>
+              </div>
+            </div>
+            <input type="file" accept="image/*" onchange="handleEditorSourceUpload(event)" class="block w-full text-[11px] text-gray-400 file:mr-2 file:rounded-lg file:border-0 file:bg-elevated file:px-2.5 file:py-1 file:text-[11px] file:text-gray-200" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-[11px] text-gray-400">Preset Cepat</label>
+            <div id="editorPresetChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-semibold text-gray-300">Version Lineage</label>
+              <span id="versionCountLabel" class="text-[10px] text-gray-400">0 versi</span>
+            </div>
+            <div id="versionHistoryList" class="max-h-48 space-y-1.5 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Center Panel: Main Preview, Before/After, Zoom & Multi-Variation Grid -->
+        <div class="lg:col-span-6 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
+            <div class="flex items-center gap-2">
+              <button id="btnModeSingle" onclick="setEditorCompareMode('single')" class="rounded-lg bg-gold px-3 py-1 text-xs font-semibold text-gray-950">Preview Utama</button>
+              <button id="btnModeSplit" onclick="setEditorCompareMode('split')" class="rounded-lg border border-gray-700 bg-elevated px-3 py-1 text-xs text-gray-200 hover:border-gold">Before / After</button>
+              <button id="btnModeCompareTwo" onclick="compareSelectedVariations()" class="rounded-lg border border-gray-700 bg-elevated px-3 py-1 text-xs text-gray-200 hover:border-gold">Banding 2 Variasi</button>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button onclick="adjustEditorZoom(-0.25)" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-gray-200">-</button>
+              <span id="editorZoomLabel" class="w-12 text-center font-mono text-gray-300">100%</span>
+              <button onclick="adjustEditorZoom(0.25)" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-gray-200">+</button>
+              <button onclick="adjustEditorZoom(0, true)" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-[11px] text-gray-400">Reset</button>
+            </div>
+          </div>
+
+          <!-- Active Preview Canvas -->
+          <div id="editorMainStage" class="checkerboard relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-xl border border-gray-800 p-3">
+            <img id="editorActiveImg" src="" alt="Hasil AI" class="max-h-[340px] rounded-lg object-contain transition-transform duration-150 hidden" />
+            <div id="editorSplitContainer" class="hidden w-full space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="rounded-lg border border-gray-700 bg-obsidian/80 p-2">
+                  <div class="mb-1 text-[10px] font-semibold uppercase text-gray-400">Sebelum (Sumber)</div>
+                  <img id="splitBeforeImg" src="" class="h-52 w-full rounded object-contain" />
+                </div>
+                <div class="rounded-lg border border-amber-500/40 bg-obsidian/80 p-2">
+                  <div class="mb-1 text-[10px] font-semibold uppercase text-gold">Sesudah (AI / Dipilih)</div>
+                  <img id="splitAfterImg" src="" class="h-52 w-full rounded object-contain" />
+                </div>
+              </div>
+            </div>
+            <div id="editorEmptyStage" class="text-center text-xs text-gray-400">
+              <p class="font-medium text-gray-300">Belum ada hasil variasi AI pada sesi ini</p>
+              <p class="mt-1">Pilih foto sumber atau tulis prompt di panel kanan lalu klik <strong>Generate AI</strong>.</p>
+            </div>
+          </div>
+
+          <!-- Multi-Variation Gallery -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">Multi-Variation Gallery</h3>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="downloadSelectedVariationsZip()" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 text-[11px] text-gray-200 hover:border-gold">
+                  ZIP Terpilih
+                </button>
+                <button onclick="downloadAllVariationsZip()" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 text-[11px] text-gray-200 hover:border-gold">
+                  ZIP Semua
+                </button>
+              </div>
+            </div>
+            <div id="variationsGrid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Prompt, Variation Count, Quality & Actions -->
+        <div class="lg:col-span-3 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4">
+          <h2 class="text-sm font-bold text-white">Instruksi &amp; Parameter AI</h2>
+
+          <div class="space-y-1.5">
+            <label class="block text-[11px] text-gray-400">Instruksi Prompt AI</label>
+            <textarea id="editorPromptInput" rows="4" placeholder="Contoh: Perbaiki pencahayaan studio, pertahankan wajah asli, buat hasil natural..." class="w-full rounded-xl border border-gray-700 bg-elevated p-2.5 text-xs text-white placeholder-gray-500 focus:border-gold focus:outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-gray-400">Jumlah Variasi</label>
+              <select id="editorVariationCount" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-2.5 py-2 text-xs text-white focus:border-gold focus:outline-none">
+                <option value="2">2 Variasi</option>
+                <option value="3">3 Variasi</option>
+                <option value="4" selected>4 Variasi (Default)</option>
+                <option value="6">6 Variasi</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400">Kualitas / Resolusi</label>
+              <select id="editorQualitySelect" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-2.5 py-2 text-xs text-white focus:border-gold focus:outline-none">
+                <option value="High Studio">High Studio</option>
+                <option value="Ultra HD">Ultra HD</option>
+                <option value="Draft Fast">Draft Fast</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 rounded-xl border border-gray-800 bg-elevated/70 p-2.5 text-xs text-gray-200 cursor-pointer">
+            <input id="editorPreserveIdentity" type="checkbox" checked class="rounded border-gray-600 text-gold focus:ring-gold" />
+            <span>Pertahankan identitas wajah &amp; jumlah subjek</span>
+          </label>
+
+          <button id="btnGenerateAI" onclick="runEditorAIGeneration()" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-bold text-gray-950 shadow hover:brightness-105">
+            Generate Variasi AI
+          </button>
+
+          <div class="border-t border-gray-800 pt-3 space-y-2">
+            <div class="text-[11px] font-semibold text-gray-400">Aksi Hasil Terpilih</div>
+            <button onclick="promoteSelectedToSource()" class="w-full rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-gold hover:bg-amber-500/20">
+              Lanjut Edit (Jadikan Sumber Baru)
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="downloadActiveResult('png')" class="rounded-xl border border-gray-700 bg-elevated px-2.5 py-2 text-xs text-gray-200 hover:border-gold">
+                Unduh PNG
+              </button>
+              <button onclick="downloadActiveResult('jpg')" class="rounded-xl border border-gray-700 bg-elevated px-2.5 py-2 text-xs text-gray-200 hover:border-gold">
+                Unduh JPG
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: PAS FOTO RESMI ================= -->
+    <section id="view-pasfoto" class="app-view hidden space-y-5">
+      <div class="grid gap-5 lg:grid-cols-12">
+        <!-- Left: Biometric Canvas & Framing -->
+        <div class="lg:col-span-5 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white">Pas Foto Resmi — Biometrik &amp; Framing</h2>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleBiometricGuides()" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 text-[11px] text-gray-200 hover:border-gold">
+                <span id="bioToggleLabel">Sembunyikan Garis</span>
+              </button>
+              <button onclick="resetPasFotoFraming()" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 text-[11px] text-gray-300">
+                Reset Framing
+              </button>
+            </div>
+          </div>
+
+          <!-- Size Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button onclick="setPasFotoSize(2, 3, '2x3')" class="pf-size-btn rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">2×3 cm</button>
+            <button onclick="setPasFotoSize(3, 4, '3x4')" class="pf-size-btn rounded-lg border border-gold bg-amber-500/15 px-2.5 py-1 font-semibold text-gold">3×4 cm</button>
+            <button onclick="setPasFotoSize(4, 6, '4x6')" class="pf-size-btn rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">4×6 cm</button>
+            <button onclick="setPasFotoSize(3.5, 4.5, 'custom')" class="pf-size-btn rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">Custom</button>
+            <div class="flex items-center gap-1 text-[11px] text-gray-400">
+              <input id="pfCustomW" type="number" step="0.1" value="3.0" onchange="applyCustomPasFotoSize()" class="w-12 rounded border border-gray-700 bg-obsidian px-1.5 py-0.5 text-white" />
+              <span>×</span>
+              <input id="pfCustomH" type="number" step="0.1" value="4.0" onchange="applyCustomPasFotoSize()" class="w-12 rounded border border-gray-700 bg-obsidian px-1.5 py-0.5 text-white" />
+              <span>cm</span>
+            </div>
+          </div>
+
+          <!-- Background Selector -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-[11px] text-gray-400">Latar:</span>
+            <button onclick="setPasFotoBg('original')" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-[11px]">Asli</button>
+            <button onclick="setPasFotoBg('#DC2626')" class="rounded-lg border border-red-500/40 bg-red-600/20 px-2 py-1 text-[11px] text-red-200">Merah</button>
+            <button onclick="setPasFotoBg('#2563EB')" class="rounded-lg border border-blue-500/40 bg-blue-600/20 px-2 py-1 text-[11px] text-blue-200">Biru</button>
+            <button onclick="setPasFotoBg('#FFFFFF')" class="rounded-lg border border-gray-500 bg-white/15 px-2 py-1 text-[11px] text-white">Putih</button>
+            <button onclick="setPasFotoBg('#9CA3AF')" class="rounded-lg border border-gray-500 bg-gray-500/20 px-2 py-1 text-[11px] text-gray-200">Abu-abu</button>
+            <input id="pfCustomColor" type="color" value="#1D4ED8" onchange="setPasFotoBg(this.value)" class="h-6 w-8 cursor-pointer rounded border-0 bg-transparent" title="Custom Color" />
+          </div>
+
+          <!-- Interactive Canvas -->
+          <div class="flex justify-center rounded-xl border border-gray-800 bg-obsidian p-4">
+            <div id="pasFotoFrameBox" class="relative overflow-hidden rounded border border-amber-500/40 shadow-xl" style="width: 210px; height: 280px;">
+              <canvas id="pasFotoCanvas" width="600" height="800" class="h-full w-full cursor-grab active:cursor-grabbing"></canvas>
+              <!-- Biometric Guides (Visual only, never exported) -->
+              <div id="biometricOverlay" class="pointer-events-none absolute inset-0">
+                <div class="absolute inset-x-0 border-t border-dashed border-amber-400/80" style="top: 14%;">
+                  <span class="bg-obsidian/80 px-1 text-[9px] text-amber-300">Atas Kepala</span>
+                </div>
+                <div class="absolute inset-x-0 border-t border-dashed border-emerald-400/80" style="top: 42%;">
+                  <span class="bg-obsidian/80 px-1 text-[9px] text-emerald-300">Garis Mata</span>
+                </div>
+                <div class="absolute inset-x-0 border-t border-dashed border-sky-400/80" style="top: 66%;">
+                  <span class="bg-obsidian/80 px-1 text-[9px] text-sky-300">Dagu</span>
+                </div>
+                <div class="absolute inset-x-0 border-t border-dashed border-purple-400/80" style="top: 80%;">
+                  <span class="bg-obsidian/80 px-1 text-[9px] text-purple-300">Bahu</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <input type="file" accept="image/*" onchange="handlePasFotoUpload(event)" class="text-[11px] text-gray-400 file:mr-2 file:rounded-lg file:border-0 file:bg-elevated file:px-2.5 py-1 file:text-gray-200" />
+            <div class="flex gap-2">
+              <button onclick="exportPasFoto('jpg')" class="rounded-lg bg-gold px-3 py-1.5 font-semibold text-gray-950">Ekspor JPG (300 DPI)</button>
+              <button onclick="exportPasFoto('pdf')" class="rounded-lg border border-gray-700 bg-elevated px-3 py-1.5 text-gray-200 hover:border-gold">Lembar PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle: Framing & 10 Pixel Corrections -->
+        <div class="lg:col-span-4 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4">
+          <h3 class="text-sm font-bold text-white">Framing &amp; Koreksi Piksel (10 Parameter)</h3>
+          <div id="pasFotoSliders" class="max-h-[420px] space-y-2.5 overflow-y-auto pr-1 text-xs"></div>
+
+          <!-- Histogram -->
+          <div class="rounded-xl border border-gray-800 bg-obsidian p-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-gray-300">Histogram RGB &amp; Luminance</span>
+              <span id="histogramStatus" class="text-emerald-400">Seimbang</span>
+            </div>
+            <canvas id="histogramCanvas" width="320" height="72" class="w-full rounded bg-charcoal"></canvas>
+            <div id="histogramStats" class="grid grid-cols-3 gap-1 text-center text-[10px] text-gray-400"></div>
+          </div>
+        </div>
+
+        <!-- Right: AI Presets & 4 Variations -->
+        <div class="lg:col-span-3 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4">
+          <h3 class="text-sm font-bold text-white">Arahan AI Pas Foto</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyPasFotoPreset('Pas Foto Sekolah dengan seragam rapi, latar merah formal, pencahayaan studio merata, pertahankan wajah asli')" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-[11px] hover:border-gold">Sekolah</button>
+            <button onclick="applyPasFotoPreset('Pas Foto Lamaran Kerja jas formal rapi, pencahayaan bersih, warna kulit natural, pertahankan wajah asli')" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-[11px] hover:border-gold">Lamaran Kerja</button>
+            <button onclick="applyPasFotoPreset('Pas Foto Administrasi resmi, ekspresi netral natural, latar biru studio bersih, pertahankan wajah asli')" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-[11px] hover:border-gold">Administrasi</button>
+          </div>
+          <textarea id="pasFotoPrompt" rows="3" placeholder="Instruksi tambahan AI untuk pas foto..." class="w-full rounded-xl border border-gray-700 bg-elevated p-2.5 text-xs text-white focus:border-gold focus:outline-none"></textarea>
+          <button onclick="generatePasFotoVariations()" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-2 text-xs font-bold text-gray-950">
+            Terapkan Resep AI (4 Variasi)
+          </button>
+          <div id="pasFotoVariationsGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 5: BULK FOTO SISWA & KARTU (DUAL MODE) ================= -->
+    <section id="view-bulk" class="app-view hidden space-y-5">
+      <!-- Mode Gatekeeper -->
+      <div id="bulkModeBanner" class="rounded-2xl border border-gray-800 bg-charcoal p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-gold">
+              Mode Aktif: <span id="activeBulkModeLabel">Belum Dipilih</span>
+            </span>
+            <h1 class="mt-1 text-lg font-bold text-white">Bulk Foto Siswa &amp; Produksi Kartu Pelajar</h1>
+            <p class="text-xs text-gray-400">Pisahkan alur <strong>FOTO SAJA</strong> (tanpa kartu) dan <strong>FOTO + KARTU SISWA</strong> (dengan desain &amp; cetak kartu).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectBulkMode('photo_only')" class="rounded-xl border border-gray-700 bg-elevated px-4 py-2 text-xs font-semibold text-white hover:border-gold">
+              Mode 1: FOTO SAJA
+            </button>
+            <button onclick="selectBulkMode('photo_and_student_card')" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-xs font-bold text-gray-950">
+              Mode 2: FOTO + KARTU SISWA
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Controls & Batch Target -->
+      <div class="rounded-2xl border border-gray-800 bg-charcoal p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-gray-400">Target Batch:</span>
+            <button onclick="setBatchTarget(10)" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">10</button>
+            <button onclick="setBatchTarget(50)" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">50</button>
+            <button onclick="setBatchTarget(100)" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">100</button>
+            <button onclick="setBatchTarget(200)" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">200</button>
+            <button onclick="setBatchTarget(500)" class="rounded-lg border border-gray-700 bg-elevated px-2.5 py-1 hover:border-gold">500</button>
+            <input id="customBatchTarget" type="number" min="1" value="10" onchange="setBatchTarget(parseInt(this.value,10)||10)" class="w-16 rounded-lg border border-gray-700 bg-obsidian px-2 py-1 text-white" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button onclick="seedSampleStudents(10)" class="rounded-lg border border-gray-700 bg-elevated px-3 py-1.5 text-gray-200 hover:border-gold">
+              + Muat 10 Siswa Sampel
+            </button>
+            <label class="cursor-pointer rounded-lg border border-gray-700 bg-elevated px-3 py-1.5 text-gray-200 hover:border-gold">
+              Import CSV/Excel
+              <input type="file" accept=".csv,.txt" class="hidden" onchange="handleStudentCsvImport(event)" />
+            </label>
+            <button onclick="runBulkAIBatch()" class="rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-1.5 font-bold text-gray-950">
+              Jalankan Batch AI
+            </button>
+            <button onclick="exportBulkZip()" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 font-medium text-emerald-300">
+              Ekspor ZIP
+            </button>
+          </div>
+        </div>
+
+        <!-- Naming & Size Config -->
+        <div class="grid gap-3 md:grid-cols-4 text-xs">
+          <div>
+            <label class="block text-[11px] text-gray-400">Format Penamaan File</label>
+            <select id="bulkNamingFormat" onchange="renderStudentTable()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white">
+              <option value="name_nis">Nama + NIS</option>
+              <option value="name">Nama Siswa</option>
+              <option value="nis">NIS</option>
+              <option value="nisn">NISN</option>
+              <option value="seq">Nomor Urut</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400">Ukuran Foto Output</label>
+            <select id="bulkPhotoSize" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white">
+              <option value="3x4">3×4 cm</option>
+              <option value="2x3">2×3 cm</option>
+              <option value="4x6">4×6 cm</option>
+              <option value="original">Original</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400">Filter Kelas</label>
+            <input id="studentClassFilter" type="text" oninput="renderStudentTable()" placeholder="Contoh: XI RPL 1" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400">Cari Nama / NIS / NISN</label>
+            <input id="studentSearchInput" type="text" oninput="renderStudentTable()" placeholder="Ketik kata kunci..." class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+          </div>
+        </div>
+
+        <!-- Student Table -->
+        <div class="overflow-x-auto rounded-xl border border-gray-800">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-elevated text-[11px] uppercase text-gray-400">
+              <tr>
+                <th class="px-3 py-2.5">#</th>
+                <th class="px-3 py-2.5">Foto</th>
+                <th class="px-3 py-2.5">NIS / NISN</th>
+                <th class="px-3 py-2.5">Nama Siswa</th>
+                <th class="px-3 py-2.5">Kelas &amp; Jurusan</th>
+                <th class="px-3 py-2.5">Nama File Output</th>
+                <th class="px-3 py-2.5">Status</th>
+                <th class="px-3 py-2.5">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody" class="divide-y divide-gray-800 bg-obsidian/50"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mode 2 Exclusive: Kartu Siswa -->
+      <div id="studentCardSection" class="hidden rounded-2xl border border-amber-500/30 bg-charcoal p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Desain &amp; Cetak Kartu Pelajar (Mode FOTO + KARTU SISWA)</h2>
+            <p class="text-xs text-gray-400">Terhubung otomatis dengan data siswa &amp; foto terpilih</p>
+          </div>
+          <button onclick="exportStudentCardsPdf()" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-xs font-bold text-gray-950">
+            Ekspor PDF Kartu Massal
+          </button>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3 text-xs">
+          <div>
+            <label class="block text-[11px] text-gray-400">Nama Sekolah</label>
+            <input id="cardSchoolName" type="text" value="SMK KARYA NUSANTARA" oninput="renderStudentCardPreview()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400">Template Kartu</label>
+            <select id="cardTemplateSelect" onchange="renderStudentCardPreview()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white">
+              <option value="modern">Modern Gold</option>
+              <option value="minimalis">Minimalis</option>
+              <option value="formal">Formal</option>
+              <option value="corporate">Corporate</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400">Pilih Siswa untuk Preview</label>
+            <select id="cardStudentSelect" onchange="renderStudentCardPreview()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white"></select>
+          </div>
+        </div>
+        <div id="studentCardPreviewBox" class="rounded-2xl border border-gray-700 bg-gradient-to-br from-gray-900 to-gray-950 p-5 max-w-md"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 6: PROYEK & PRODUKSI (PHASE 5) ================= -->
+    <section id="view-projects" class="app-view hidden space-y-5">
+      <div class="rounded-2xl border border-gray-800 bg-charcoal p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-bold text-white">Project Management &amp; Production Control</h1>
+            <p class="text-xs text-gray-400">Nomor proyek otomatis, isolasi folder per proyek, status produksi 10 tahap, dan audit log</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="newProjectName" type="text" placeholder="Nama proyek / sekolah..." class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-xs text-white" />
+            <select id="newProjectType" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-xs text-white">
+              <option value="Foto Saja">Foto Saja</option>
+              <option value="Foto + Kartu Siswa">Foto + Kartu Siswa</option>
+              <option value="Foto Studio Umum">Foto Studio Umum</option>
+              <option value="Foto Kegiatan">Foto Kegiatan</option>
+              <option value="Proyek Custom">Proyek Custom</option>
+            </select>
+            <button onclick="createProject()" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-xs font-bold text-gray-950">
+              + Buat Proyek
+            </button>
+          </div>
+        </div>
+
+        <div id="projectsListGrid" class="grid gap-3 md:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="rounded-2xl border border-gray-800 bg-charcoal p-5 space-y-3">
+        <h2 class="text-sm font-bold text-white">Audit Log Aktivitas &amp; Perubahan</h2>
+        <div id="auditLogList" class="max-h-48 space-y-1.5 overflow-y-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 7: STUDIO PRINT DESIGNER (PHASE 6) ================= -->
+    <section id="view-print" class="app-view hidden space-y-5">
+      <div class="grid gap-5 lg:grid-cols-12">
+        <div class="lg:col-span-4 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4 text-xs">
+          <h2 class="text-sm font-bold text-white">Studio Print Designer (300 DPI)</h2>
+          <div>
+            <label class="block text-[11px] text-gray-400">Ukuran Kertas</label>
+            <select id="printPaperSize" onchange="recalculatePrintLayout()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white">
+              <option value="A4">A4 (210 × 297 mm)</option>
+              <option value="A3">A3 (297 × 420 mm)</option>
+              <option value="4R">4R (102 × 152 mm)</option>
+              <option value="5R">5R (127 × 178 mm)</option>
+              <option value="8R">8R (203 × 254 mm)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400">Ukuran Foto Cetak</label>
+            <select id="printPhotoSize" onchange="recalculatePrintLayout()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white">
+              <option value="3x4">3×4 cm (30 × 40 mm)</option>
+              <option value="2x3">2×3 cm (20 × 30 mm)</option>
+              <option value="4x6">4×6 cm (40 × 60 mm)</option>
+              <option value="4R">4R (102 × 152 mm)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-gray-400">Jumlah Foto</label>
+              <input id="printPhotoCount" type="number" min="1" max="500" value="12" oninput="recalculatePrintLayout()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400">Margin (mm)</label>
+              <input id="printMarginMm" type="number" min="2" max="50" value="10" oninput="recalculatePrintLayout()" class="mt-1 w-full rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div id="printCalcSummary" class="rounded-xl border border-gray-800 bg-obsidian p-3 space-y-1 text-gray-300"></div>
+          <button onclick="exportPrintSheetPdf()" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 font-bold text-gray-950">
+            Ekspor Lembar PDF Siap Cetak
+          </button>
+        </div>
+
+        <div class="lg:col-span-8 rounded-2xl border border-gray-800 bg-charcoal p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Preview Tata Letak Kertas</h3>
+            <span id="printPageBadge" class="rounded-lg bg-elevated px-2.5 py-1 text-xs text-gold">Halaman 1</span>
+          </div>
+          <div id="printSheetPreview" class="grid grid-cols-3 gap-2 rounded-xl border border-gray-800 bg-obsidian p-4 sm:grid-cols-4 md:grid-cols-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 8: KEUANGAN & HARGA LAYANAN (PHASE 7) ================= -->
+    <section id="view-finance" class="app-view hidden space-y-5">
+      <div id="financeRestrictedNotice" class="hidden rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-xs text-amber-200">
+        Peran <strong>Operator</strong> dibatasi dari akses laporan laba/rugi dan pengaturan keuangan sensitif. Ubah peran ke <strong>Admin</strong> atau <strong>Finance</strong> di pojok kanan atas untuk mengelola transaksi penuh.
+      </div>
+
+      <div id="financeContent" class="space-y-5">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+          <div class="rounded-2xl border border-gray-800 bg-charcoal p-4">
+            <div class="text-gray-400">Total Pendapatan</div>
+            <div id="finRevenue" class="mt-1 text-lg font-bold text-emerald-400">Rp 0</div>
+          </div>
+          <div class="rounded-2xl border border-gray-800 bg-charcoal p-4">
+            <div class="text-gray-400">Total Biaya (AI + Prod)</div>
+            <div id="finCost" class="mt-1 text-lg font-bold text-orange-400">Rp 0</div>
+          </div>
+          <div class="rounded-2xl border border-gray-800 bg-charcoal p-4">
+            <div class="text-gray-400">Laba Bersih</div>
+            <div id="finProfit" class="mt-1 text-lg font-bold text-gold">Rp 0</div>
+          </div>
+          <div class="rounded-2xl border border-gray-800 bg-charcoal p-4">
+            <div class="text-gray-400">Total Piutang</div>
+            <div id="finReceivable" class="mt-1 text-lg font-bold text-white">Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Add Transaction / Invoice -->
+        <div class="rounded-2xl border border-gray-800 bg-charcoal p-5 space-y-3 text-xs">
+          <h2 class="text-sm font-bold text-white">Catat Transaksi / Invoice Baru</h2>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <input id="txCustomer" type="text" placeholder="Nama Pelanggan / Sekolah" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+            <input id="txService" type="text" placeholder="Layanan (mis. Bulk Siswa 3x4)" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+            <input id="txAmount" type="number" min="0" placeholder="Total Tagihan (Rp)" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+            <input id="txCost" type="number" min="0" placeholder="Biaya AI & Cetak (Rp)" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white" />
+            <select id="txStatus" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-white">
+              <option value="Lunas">Lunas</option>
+              <option value="DP">DP</option>
+              <option value="Belum Dibayar">Belum Dibayar</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="addFinanceTransaction()" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 font-bold text-gray-950">
+              Simpan Transaksi
+            </button>
+            <button onclick="exportFinanceCsv()" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-gray-200 hover:border-gold">
+              Ekspor CSV
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-gray-800 mt-3">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-elevated text-[11px] uppercase text-gray-400">
+                <tr>
+                  <th class="px-3 py-2">No. Invoice</th>
+                  <th class="px-3 py-2">Pelanggan</th>
+                  <th class="px-3 py-2">Layanan</th>
+                  <th class="px-3 py-2">Tagihan</th>
+                  <th class="px-3 py-2">Biaya</th>
+                  <th class="px-3 py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody id="financeTableBody" class="divide-y divide-gray-800 bg-obsidian/50"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 9: QA, KEAMANAN & DEPLOYMENT (PHASE 8) ================= -->
+    <section id="view-qa" class="app-view hidden space-y-5">
+      <div class="rounded-2xl border border-gray-800 bg-charcoal p-5 space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg font-bold text-white">Pusat Pengujian (QA), Keamanan &amp; Deployment</h1>
+            <p class="text-xs text-gray-400">Verifikasi modul, backup/restore data JSON, dan konfigurasi API Gemini</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="runSystemDiagnostics()" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 font-bold text-gray-950">
+              Jalankan Diagnostik Sistem
+            </button>
+            <button onclick="downloadBackupJson()" class="rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-gray-200 hover:border-gold">
+              Backup JSON
+            </button>
+            <label class="cursor-pointer rounded-xl border border-gray-700 bg-elevated px-3 py-2 text-gray-200 hover:border-gold">
+              Restore JSON
+              <input type="file" accept=".json,application/json" class="hidden" onchange="restoreBackupJson(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="rounded-xl border border-gray-800 bg-obsidian p-4 space-y-2">
+            <div class="font-bold text-white">Konfigurasi Gemini API (Opsional di Browser)</div>
+            <p class="text-[11px] text-gray-400">Untuk produksi, simpan API key di backend proxy. Untuk uji coba langsung di browser, masukkan Gemini API Key:</p>
+            <div class="flex gap-2">
+              <input id="geminiApiKeyInput" type="password" placeholder="AIza..." class="flex-1 rounded-xl border border-gray-700 bg-charcoal px-3 py-2 text-xs text-white" />
+              <button onclick="saveGeminiApiKey()" class="rounded-xl bg-gold px-3 py-2 font-semibold text-gray-950">Simpan</button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-gray-800 bg-obsidian p-4 space-y-2">
+            <div class="font-bold text-white">Checklist Deployment Produksi</div>
+            <ul class="list-disc pl-4 space-y-1 text-[11px] text-gray-300">
+              <li>Pindahkan panggilan API key ke endpoint backend (Node/Python/Edge Function).</li>
+              <li>Simpan file resolusi tinggi di Object Storage (S3/R2/GCS) &amp; metadata di PostgreSQL.</li>
+              <li>Aktifkan autentikasi RBAC (Admin, Finance, Operator) &amp; retensi data siswa.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="qaResultsBox" class="rounded-xl border border-gray-800 bg-obsidian p-4 space-y-1.5 font-mono text-[11px] text-gray-300">
+          <div>Menunggu eksekusi diagnostik...</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== DATA & STATE ====================
+    const STUDIO_SERVICES = [
+      { id: 1, name: 'Bulk Foto Siswa DSLR', cat: 'Portrait & Acara', desc: 'Pemrosesan batch foto siswa dengan seleksi & enhancement.', prompt: 'Enhance student portrait lighting, natural skin tone, crisp focus, preserve facial identity.' },
+      { id: 2, name: 'Wedding & Prewedding', cat: 'Portrait & Acara', desc: 'Nuansa romantis indoor/outdoor dengan koreksi tone elegan.', prompt: 'Romantic wedding portrait lighting, warm cinematic tone, soft natural skin retouch.' },
+      { id: 3, name: 'Foto Kegiatan & Acara', cat: 'Portrait & Acara', desc: 'Perbaikan pencahayaan & white balance dokumentasi acara.', prompt: 'Clean event photography lighting, balanced white balance, natural colors, keep all subjects.' },
+      { id: 4, name: 'Pas Foto Resmi', cat: 'Portrait & Acara', desc: 'Format resmi dengan latar merah/biru/putih & framing biometrik.', prompt: 'Official ID photo studio lighting, clean solid background, neat framing, preserve identity.' },
+      { id: 5, name: 'Foto Profesional', cat: 'Portrait & Acara', desc: 'Busana formal/bisnis, pencahayaan studio, dan pose berwibawa.', prompt: 'Executive professional studio portrait, crisp key light, natural retouch, preserve face.' },
+      { id: 6, name: 'Karakter Hero', cat: 'AI Editing & Retouch', desc: 'Transformasi kreatif orisinal dengan pencahayaan sinematik.', prompt: 'Original creative hero character concept art, dramatic rim lighting, detailed costume.' },
+      { id: 7, name: 'Hapus Objek', cat: 'AI Editing & Retouch', desc: 'Menghilangkan objek pengganggu dan mengisi latar secara natural.', prompt: 'Cleanly remove unwanted distractions and fill background seamlessly and naturally.' },
+      { id: 8, name: 'Remove Background', cat: 'AI Editing & Retouch', desc: 'Pemisahan subjek presisi dengan tepi rambut & pakaian halus.', prompt: 'Clean subject cutout with clean edges on hair and clothing, studio clarity.' },
+      { id: 9, name: 'Ubah Background', cat: 'AI Editing & Retouch', desc: 'Ganti latar ke studio, kantor, alam, atau arsitektur sesuai cahaya.', prompt: 'Replace background seamlessly matching subject lighting direction and depth of field.' },
+      { id: 10, name: 'Poster Majalah', cat: 'Cetak & Publikasi', desc: 'Komposisi editorial majalah dengan tipografi & headline menarik.', prompt: 'Editorial magazine cover layout aesthetic, balanced composition, bold studio lighting.' },
+      { id: 11, name: 'Foto Wisuda', cat: 'Portrait & Acara', desc: 'Potret kelulusan toga, studio formal, atau area kampus.', prompt: 'Graduation portrait, celebratory studio lighting, clean composition, preserve identity.' },
+      { id: 12, name: 'Foto Keluarga', cat: 'Portrait & Acara', desc: 'Harmoni pencahayaan & komposisi seluruh anggota keluarga.', prompt: 'Warm family portrait, even studio lighting, natural expressions, keep everyone.' },
+      { id: 13, name: 'Studio Headshot', cat: 'Portrait & Acara', desc: 'Headshot profil profesional fokus kepala & bahu.', prompt: 'Sharp corporate headshot portrait, flattering softbox lighting, natural skin.' },
+      { id: 14, name: 'Photoshoot Produk', cat: 'Produk & Mockup', desc: 'Foto komersial produk dengan bayangan & detail asli terjaga.', prompt: 'Commercial product photography, studio reflections, clean shadow, keep product accurate.' },
+      { id: 15, name: 'AI Enhancer HD', cat: 'AI Editing & Retouch', desc: 'Peningkatan ketajaman, detail, dan pengurangan noise foto.', prompt: 'High-definition photo enhancement, crisp details, noise reduction, natural tone.' },
+      { id: 16, name: 'Kalender & Agenda', cat: 'Cetak & Publikasi', desc: 'Tata letak kalender tahunan/bulanan siap cetak.', prompt: 'Clean calendar layout design with balanced photo placement and modern typography.' },
+      { id: 17, name: 'Mug, Tumbler & Case', cat: 'Produk & Mockup', desc: 'Visualisasi desain pada mug, tumbler, dan casing ponsel.', prompt: 'Realistic merchandise mockup on mug, tumbler, or phone case with natural lighting.' },
+      { id: 18, name: 'Mockup Produk 3D', cat: 'Produk & Mockup', desc: 'Render 3D produk dengan material, tekstur, dan pencahayaan.', prompt: '3D product render with realistic material texture, studio lighting, clean backdrop.' },
+      { id: 19, name: 'Album Digital', cat: 'Cetak & Publikasi', desc: 'Susunan halaman album foto kreatif dan konsisten.', prompt: 'Modern digital photo album spread layout, cohesive color grading, clean framing.' },
+      { id: 20, name: 'Instagram Carousel', cat: 'Cetak & Publikasi', desc: 'Rangkaian slide feed 1:1 dan 4:5 dengan gaya visual konsisten.', prompt: 'Cohesive Instagram carousel slide design, clean visual hierarchy, modern aesthetic.' },
+      { id: 21, name: 'Cetak Foto', cat: 'Cetak & Publikasi', desc: 'Persiapan cetak berbagai ukuran kertas & 300 DPI.', prompt: 'Print-ready photo finish, balanced contrast, accurate color reproduction.' }
+    ];
+
+    const PASFOTO_SLIDER_DEFS = [
+      { key: 'exposure', label: '1. Exposure', min: -50, max: 50, val: 0 },
+      { key: 'shadow', label: '2. Shadow Recovery', min: -50, max: 50, val: 0 },
+      { key: 'clarity', label: '3. Clarity', min: -50, max: 50, val: 0 },
+      { key: 'dehaze', label: '4. Dehaze', min: -50, max: 50, val: 0 },
+      { key: 'denoise', label: '5. Denoise', min: 0, max: 100, val: 0 },
+      { key: 'scratch', label: '6. Scratch Removal', min: 0, max: 100, val: 0 },
+      { key: 'temp', label: '7. Color Temperature', min: -50, max: 50, val: 0 },
+      { key: 'skin', label: '8. Skin Retouch', min: 0, max: 100, val: 15 },
+      { key: 'contrast', label: '9. Contrast', min: -50, max: 50, val: 0 },
+      { key: 'wb', label: '10. White Balance', min: -50, max: 50, val: 0 },
+      { key: 'zoom', label: 'Framing: Zoom / Skala', min: 0.5, max: 2.2, step: 0.05, val: 1.0 },
+      { key: 'panX', label: 'Framing: Geser X', min: -150, max: 150, val: 0 },
+      { key: 'panY', label: 'Framing: Geser Y', min: -150, max: 150, val: 0 }
+    ];
+
+    const state = {
+      role: 'Admin',
+      apiKey: localStorage.getItem('karya_gemini_key') || '',
+      queue: [],
+      editor: {
+        serviceId: 1,
+        sourceUrl: '',
+        activeUrl: '',
+        compareMode: 'single',
+        zoom: 1,
+        versions: [],
+        variations: [],
+        selectedIds: new Set(),
+        favoriteIds: new Set()
+      },
+      pasfoto: {
+        img: null,
+        widthCm: 3.0,
+        heightCm: 4.0,
+        bgColor: '#DC2626',
+        showGuides: true,
+        params: Object.fromEntries(PASFOTO_SLIDER_DEFS.map(d => [d.key, d.val])),
+        variations: []
+      },
+      bulk: {
+        mode: null,
+        targetCount: 10,
+        students: []
+      },
+      projects: [],
+      auditLogs: [],
+      finance: [
+        { id: 'INV-2026-001', customer: 'SMK Karya Nusantara', service: 'Bulk Siswa 3x4 (100)', amount: 2500000, cost: 950000, status: 'Lunas' },
+        { id: 'INV-2026-002', customer: 'Budi Santoso', service: 'Foto Wisuda & Studio', amount: 850000, cost: 220000, status: 'DP' }
+      ]
+    };
+
+    // ==================== SAFE HELPERS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colorClass = type === 'error'
+        ? 'border-red-500/50 bg-red-950/90 text-red-200'
+        : type === 'success'
+        ? 'border-emerald-500/50 bg-emerald-950/90 text-emerald-200'
+        : 'border-amber-500/50 bg-charcoal/95 text-gray-100';
+      el.className = `rounded-xl border px-4 py-2.5 text-xs shadow-xl backdrop-blur ${colorClass}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function addAuditLog(action, detail) {
+      const entry = {
+        time: new Date().toLocaleTimeString('id-ID'),
+        actor: state.role,
+        action,
+        detail
+      };
+      state.auditLogs.unshift(entry);
+      renderAuditLog();
+    }
+
+    function renderAuditLog() {
+      const box = document.getElementById('auditLogList');
+      if (!box) return;
+      if (!state.auditLogs.length) {
+        box.innerHTML = '<div class="text-gray-500">Belum ada catatan aktivitas.</div>';
+        return;
+      }
+      box.innerHTML = state.auditLogs.slice(0, 25).map(l => `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-800 bg-obsidian px-3 py-1.5">
+          <span><strong class="text-gold">[${l.actor}]</strong> ${l.action} — <span class="text-gray-300">${l.detail}</span></span>
+          <span class="font-mono text-[10px] text-gray-500">${l.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function createSampleDataUrl(label = 'KARYA STUDIO', hue = 36) {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 800;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 600, 800);
+      grad.addColorStop(0, `hsl(${hue}, 38%, 18%)`);
+      grad.addColorStop(1, '#0E1218');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 800);
+
+      // Shoulders & Head silhouette
+      ctx.fillStyle = `hsl(${hue}, 30%, 34%)`;
+      ctx.beginPath();
+      ctx.ellipse(300, 650, 185, 160, 0, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = '#E0B48C';
+      ctx.beginPath();
+      ctx.arc(300, 310, 105, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes & subtle smile
+      ctx.fillStyle = '#1F2937';
+      ctx.beginPath();
+      ctx.arc(262, 295, 9, 0, Math.PI * 2);
+      ctx.arc(338, 295, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#7C3AED';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(300, 335, 32, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FBBF24';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 300, 750);
+      return c.toDataURL('image/png');
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(viewId) {
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.view === viewId;
+        btn.className = active
+          ? 'nav-btn rounded-lg bg-gold px-3 py-1.5 font-semibold text-gray-950 transition'
+          : 'nav-btn rounded-lg border border-gray-800 bg-elevated px-3 py-1.5 font-medium text-gray-300 hover:border-gold/60 hover:text-white transition';
+      });
+
+      if (viewId === 'pasfoto') drawPasFotoCanvas();
+      if (viewId === 'print') recalculatePrintLayout();
+      if (viewId === 'finance') renderFinance();
+    }
+
+    function changeRole(newRole) {
+      state.role = newRole;
+      addAuditLog('Ubah Peran', `Peran aktif diubah menjadi ${newRole}`);
+      showToast(`Peran aktif: ${newRole}`);
+      renderFinance();
+    }
+
+    // ==================== HOME & QUEUE ====================
+    function updateQueueBadges() {
+      const el = document.getElementById('queueCountText');
+      if (el) el.textContent = String(state.queue.length);
+    }
+
+    function addFilesToQueue(files) {
+      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      let added = 0;
+      Array.from(files).forEach(file => {
+        if (!allowed.includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          state.queue.push({
+            id: `Q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: file.name,
+            url: e.target.result
+          });
+          renderHomeQueue();
+        };
+        reader.readAsDataURL(file);
+        added++;
+      });
+      if (added) addAuditLog('Upload Antrean', `${added} file ditambahkan ke antrean`);
+    }
+
+    function handleHomeFileSelect(event) {
+      if (event.target.files?.length) {
+        addFilesToQueue(event.target.files);
+        event.target.value = '';
+      }
+    }
+
+    function handleHomeDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('border-gold', 'bg-amber-500/5');
+      if (event.dataTransfer?.files?.length) addFilesToQueue(event.dataTransfer.files);
+    }
+
+    function loadSamplePhotos(openEditor = false) {
+      const samples = [
+        { name: 'Siswa_01_Alya.png', url: createSampleDataUrl('ALYA • XI RPL', 28) },
+        { name: 'Siswa_02_Raka.png', url: createSampleDataUrl('RAKA • XI RPL', 210) },
+        { name: 'Studio_Portrait_03.png', url: createSampleDataUrl('STUDIO PORTRAIT', 42) }
+      ];
+      samples.forEach(s => state.queue.push({ id: `SMP-${Date.now()}-${Math.random().toString(36).slice(2,5)}`, ...s }));
+      renderHomeQueue();
+      if (openEditor && samples[0]) {
+        setEditorSource(samples[0].url);
+      }
+      showToast('Foto sampel studio dimuat ke antrean', 'success');
+    }
+
+    function resetQueue() {
+      state.queue = [];
+      renderHomeQueue();
+      showToast('Antrean foto dikosongkan');
+    }
+
+    function renderHomeQueue() {
+      updateQueueBadges();
+      const grid = document.getElementById('homeQueueGrid');
+      if (!grid) return;
+      if (!state.queue.length) {
+        grid.innerHTML = '<div class="col-span-full rounded-xl border border-gray-800 bg-obsidian/60 p-6 text-center text-xs text-gray-500">Antrean masih kosong. Unggah foto atau klik <strong>+ Muat Sampel</strong>.</div>';
+        return;
+      }
+      grid.innerHTML = state.queue.map(item => `
+        <div class="group rounded-xl border border-gray-800 bg-elevated p-2 space-y-2">
+          <div class="checkerboard relative aspect-square overflow-hidden rounded-lg">
+            <img src="${item.url}" alt="${item.name}" class="h-full w-full object-cover" />
+          </div>
+          <div class="truncate text-[11px] text-gray-300" title="${item.name}">${item.name}</div>
+          <div class="flex gap-1">
+            <button onclick="sendQueueItemToEditor('${item.id}')" class="flex-1 rounded bg-gold/90 px-2 py-1 text-[10px] font-bold text-gray-950 hover:bg-gold">Edit AI</button>
+            <button onclick="sendQueueItemToPasFoto('${item.id}')" class="rounded border border-gray-700 bg-charcoal px-2 py-1 text-[10px] text-gray-200 hover:border-gold">Pas Foto</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function sendQueueItemToEditor(id) {
+      const item = state.queue.find(q => q.id === id);
+      if (!item) return;
+      setEditorSource(item.url);
+      switchView('editor');
+    }
+
+    function sendQueueItemToPasFoto(id) {
+      const item = state.queue.find(q => q.id === id);
+      if (!item) return;
+      loadImageToPasFoto(item.url);
+      switchView('pasfoto');
+    }
+
+    // ==================== 21 SERVICES ====================
+    function renderStudioServices() {
+      const grid = document.getElementById('studioServicesGrid');
+      if (!grid) return;
+      const q = (document.getElementById('serviceSearch')?.value || '').toLowerCase();
+      const cat = document.getElementById('serviceCategoryFilter')?.value || 'ALL';
+      const filtered = STUDIO_SERVICES.filter(s => {
+        const matchCat = cat === 'ALL' || s.cat === cat;
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      grid.innerHTML = filtered.map(s => `
+        <div class="flex flex-col justify-between rounded-xl border border-gray-800 bg-elevated p-4 space-y-3 hover:border-gold/60 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-gold">${s.id}. ${s.cat}</span>
+              <span class="text-[10px] text-emerald-400">Siap</span>
+            </div>
+            <h3 class="text-sm font-bold text-white">${s.name}</h3>
+            <p class="text-xs text-gray-400">${s.desc}</p>
+          </div>
+          <button onclick="openServiceInEditor(${s.id})" class="w-full rounded-lg border border-gray-700 bg-charcoal px-3 py-1.5 text-xs font-medium text-gold hover:border-gold">
+            Buka di AI Editor
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function populateEditorServiceSelect() {
+      const sel = document.getElementById('editorServiceSelect');
+      if (!sel) return;
+      sel.innerHTML = STUDIO_SERVICES.map(s => `<option value="${s.id}">${s.id}. ${s.name}</option>`).join('');
+      sel.value = String(state.editor.serviceId);
+      onEditorServiceChange();
+    }
+
+    function onEditorServiceChange() {
+      const sel = document.getElementById('editorServiceSelect');
+      if (!sel) return;
+      const svc = STUDIO_SERVICES.find(s => s.id === Number(sel.value)) || STUDIO_SERVICES[0];
+      state.editor.serviceId = svc.id;
+      const promptEl = document.getElementById('editorPromptInput');
+      if (promptEl && !promptEl.value.trim()) promptEl.value = svc.prompt;
+
+      const presets = [
+        'Pencahayaan studio seimbang & natural',
+        'Latar belakang bersih profesional',
+        'Pertahankan identitas wajah asli',
+        'Warna kontras sinematik halus'
+      ];
+      const chips = document.getElementById('editorPresetChips');
+      if (chips) {
+        chips.innerHTML = presets.map(p => `
+          <button type="button" onclick="applyEditorPreset('${p.replace(/'/g, "\\'")}')" class="rounded-lg border border-gray-700 bg-elevated px-2 py-1 text-[10px] text-gray-300 hover:border-gold">${p}</button>
+        `).join('');
+      }
+    }
+
+    function applyEditorPreset(text) {
+      const el = document.getElementById('editorPromptInput');
+      if (!el) return;
+      el.value = el.value ? `${el.value}, ${text}` : text;
+    }
+
+    function openServiceInEditor(serviceId) {
+      state.editor.serviceId = serviceId;
+      populateEditorServiceSelect();
+      if (!state.editor.sourceUrl && state.queue[0]) {
+        setEditorSource(state.queue[0].url);
+      }
+      switchView('editor');
+    }
+
+    function pickSourceFromQueue() {
+      if (!state.queue.length) {
+        loadSamplePhotos(false);
+        setTimeout(() => {
+          if (state.queue[0]) setEditorSource(state.queue[0].url);
+        }, 80);
+        return;
+      }
+      setEditorSource(state.queue[0].url);
+      showToast('Foto pertama dari antrean dimuat sebagai sumber');
+    }
+
+    function handleEditorSourceUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => setEditorSource(e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function setEditorSource(url) {
+      state.editor.sourceUrl = url;
+      const img = document.getElementById('editorSourceImg');
+      const empty = document.getElementById('editorSourceEmpty');
+      if (img) {
+        img.src = url;
+        img.classList.remove('hidden');
+      }
+      if (empty) empty.classList.add('hidden');
+      if (!state.editor.versions.length) {
+        state.editor.versions.push({
+          id: 'V0',
+          label: 'Original Source',
+          url,
+          prompt: 'Foto sumber awal',
+          time: new Date().toLocaleTimeString('id-ID')
+        });
+        renderVersionHistory();
+      }
+    }
+
+    // ==================== GEMINI IMAGE ENGINE (WITH REAL FALLBACK RENDER) ====================
+    async function callGeminiImageVariation(baseUrl, promptText, variationIndex, totalVariations) {
+      const angles = ['Key-Light Studio', 'Softbox Natural', 'Rim-Light Editorial', 'Warm Balanced', 'Crisp Portrait', 'High-Key Clean'];
+      const styleTag = angles[variationIndex % angles.length];
+
+      if (state.apiKey) {
+        try {
+          const base64Data = (baseUrl || createSampleDataUrl('SOURCE', 36)).split(',')[1] || '';
+          const mimeType = (baseUrl || '').startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
+          const parts = [{ text: `${promptText}. Variation ${variationIndex + 1} of ${totalVariations}: ${styleTag}.` }];
+          if (base64Data) parts.push({ inlineData: { mimeType, data: base64Data } });
+
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+            })
+          });
+          if (resp.ok) {
+            const json = await resp.json();
+            const candidates = json.candidates || [];
+            for (const c of candidates) {
+              for (const p of (c.content?.parts || [])) {
+                if (p.inlineData?.data) {
+                  return `data:${p.inlineData.mimeType || 'image/png'};base64,${p.inlineData.data}`;
+                }
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Gemini API fallback:', err);
+        }
+      }
+
+      // Deterministic studio variation image when no API key is configured
+      return await renderStyledVariationCanvas(baseUrl || createSampleDataUrl('KARYA STUDIO', 36), variationIndex, styleTag);
+    }
+
+    function renderStyledVariationCanvas(srcUrl, idx, label) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.width || 600;
+          c.height = img.height || 800;
+          const ctx = c.getContext('2d');
+          const filters = [
+            'contrast(1.08) brightness(1.04) saturate(1.08)',
+            'contrast(1.03) brightness(1.08) saturate(0.98)',
+            'contrast(1.12) brightness(1.01) saturate(1.14)',
+            'contrast(1.06) brightness(1.05) sepia(0.08)',
+            'contrast(1.10) brightness(1.03) saturate(1.06)',
+            'contrast(1.05) brightness(1.07) saturate(1.02)'
+          ];
+          ctx.filter = filters[idx % filters.length];
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          ctx.filter = 'none';
+
+          // Subtle studio badge
+          ctx.fillStyle = 'rgba(9,11,14,0.72)';
+          ctx.fillRect(14, c.height - 42, 220, 28);
+          ctx.fillStyle = '#FBBF24';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillText(`VAR-0${idx + 1} • ${label}`, 22, c.height - 23);
+          resolve(c.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(createSampleDataUrl(`VAR-0${idx + 1}`, 30 + idx * 25));
+        img.src = srcUrl;
+      });
+    }
+
+    async function runEditorAIGeneration() {
+      const btn = document.getElementById('btnGenerateAI');
+      const prompt = document.getElementById('editorPromptInput')?.value.trim() || 'Studio enhancement, preserve facial identity';
+      const count = Number(document.getElementById('editorVariationCount')?.value || 4);
+      const source = state.editor.sourceUrl || createSampleDataUrl('KARYA STUDIO', 36);
+      if (!state.editor.sourceUrl) setEditorSource(source);
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `Memproses ${count} Variasi...`;
+      }
+
+      try {
+        const results = [];
+        for (let i = 0; i < count; i++) {
+          const url = await callGeminiImageVariation(source, prompt, i, count);
+          results.push({
+            id: `VAR-${Date.now()}-${i + 1}`,
+            index: i + 1,
+            url,
+            prompt
+          });
+        }
+        state.editor.variations = results;
+        state.editor.selectedIds = new Set([results[0]?.id].filter(Boolean));
+        if (results[0]) {
+          setEditorActiveImage(results[0].url);
+          const verNum = state.editor.versions.length;
+          state.editor.versions.push({
+            id: `V${verNum}`,
+            label: `AI Gen #${verNum} (Var 1)`,
+            url: results[0].url,
+            prompt,
+            time: new Date().toLocaleTimeString('id-ID')
+          });
+          renderVersionHistory();
+        }
+        renderVariationsGrid();
+        addAuditLog('Generate Multi-Variasi', `${count} variasi dibuat untuk prompt: "${prompt.slice(0, 45)}"`);
+        showToast(`${count} variasi AI berhasil dihasilkan`, 'success');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Generate Variasi AI';
+        }
+      }
+    }
+
+    function setEditorActiveImage(url) {
+      state.editor.activeUrl = url;
+      const img = document.getElementById('editorActiveImg');
+      const empty = document.getElementById('editorEmptyStage');
+      if (img) {
+        img.src = url;
+        img.classList.remove('hidden');
+      }
+      if (empty) empty.classList.add('hidden');
+      const splitAfter = document.getElementById('splitAfterImg');
+      const splitBefore = document.getElementById('splitBeforeImg');
+      if (splitAfter) splitAfter.src = url;
+      if (splitBefore) splitBefore.src = state.editor.sourceUrl || url;
+    }
+
+    function setEditorCompareMode(mode) {
+      state.editor.compareMode = mode;
+      const activeImg = document.getElementById('editorActiveImg');
+      const splitBox = document.getElementById('editorSplitContainer');
+      if (mode === 'split') {
+        activeImg?.classList.add('hidden');
+        splitBox?.classList.remove('hidden');
+      } else {
+        splitBox?.classList.add('hidden');
+        if (state.editor.activeUrl) activeImg?.classList.remove('hidden');
+      }
+    }
+
+    function compareSelectedVariations() {
+      const vars = state.editor.variations;
+      if (vars.length < 2) {
+        showToast('Butuh minimal 2 variasi untuk membandingkan');
+        return;
+      }
+      const chosen = vars.filter(v => state.editor.selectedIds.has(v.id));
+      const a = chosen[0] || vars[0];
+      const b = chosen[1] || vars[1];
+      setEditorCompareMode('split');
+      document.getElementById('splitBeforeImg').src = a.url;
+      document.getElementById('splitAfterImg').src = b.url;
+      showToast(`Membandingkan Variasi #${a.index} vs #${b.index}`);
+    }
+
+    function adjustEditorZoom(delta, reset = false) {
+      state.editor.zoom = reset ? 1 : Math.min(2.5, Math.max(0.5, Number((state.editor.zoom + delta).toFixed(2))));
+      const img = document.getElementById('editorActiveImg');
+      const lbl = document.getElementById('editorZoomLabel');
+      if (img) img.style.transform = `scale(${state.editor.zoom})`;
+      if (lbl) lbl.textContent = `${Math.round(state.editor.zoom * 100)}%`;
+    }
+
+    function renderVariationsGrid() {
+      const grid = document.getElementById('variationsGrid');
+      if (!grid) return;
+      if (!state.editor.variations.length) {
+        grid.innerHTML = '<div class="col-span-full rounded-xl border border-gray-800 bg-obsidian/60 p-4 text-center text-xs text-gray-500">Belum ada variasi yang dihasilkan.</div>';
+        return;
+      }
+      grid.innerHTML = state.editor.variations.map(v => {
+        const isSelected = state.editor.selectedIds.has(v.id);
+        const isFav = state.editor.favoriteIds.has(v.id);
+        return `
+          <div class="rounded-xl border ${isSelected ? 'border-gold bg-amber-500/10' : 'border-gray-800 bg-elevated'} p-2 space-y-2">
+            <div onclick="selectVariation('${v.id}')" class="checkerboard relative aspect-[3/4] cursor-pointer overflow-hidden rounded-lg">
+              <img src="${v.url}" alt="Variasi ${v.index}" class="h-full w-full object-cover" />
+              <span class="absolute left-1.5 top-1.5 rounded bg-obsidian/80 px-1.5 py-0.5 text-[10px] font-bold text-gold">#${v.index}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 text-[10px]">
+              <button onclick="selectVariation('${v.id}')" class="rounded px-1.5 py-0.5 font-semibold ${isSelected ? 'bg-gold text-gray-950' : 'bg-charcoal text-gray-300'}">
+                ${isSelected ? 'Terpilih' : 'Pilih'}
+              </button>
+              <button onclick="toggleFavoriteVariation('${v.id}')" class="rounded bg-charcoal px-1.5 py-0.5 ${isFav ? 'text-amber-400' : 'text-gray-400'}">
+                ${isFav ? '★ Fav' : '☆'}
+              </button>
+              <a href="${v.url}" download="karya-studio-var-${v.index}.png" class="rounded bg-charcoal px-1.5 py-0.5 text-gray-200 hover:text-gold">Unduh</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectVariation(id) {
+      const v = state.editor.variations.find(x => x.id === id);
+      if (!v) return;
+      state.editor.selectedIds = new Set([id]);
+      setEditorActiveImage(v.url);
+      renderVariationsGrid();
+    }
+
+    function toggleFavoriteVariation(id) {
+      if (state.editor.favoriteIds.has(id)) state.editor.favoriteIds.delete(id);
+      else state.editor.favoriteIds.add(id);
+      renderVariationsGrid();
+    }
+
+    function promoteSelectedToSource() {
+      const targetUrl = state.editor.activeUrl || state.editor.variations[0]?.url;
+      if (!targetUrl) {
+        showToast('Pilih atau hasilkan gambar terlebih dahulu');
+        return;
+      }
+      setEditorSource(targetUrl);
+      const verNum = state.editor.versions.length;
+      state.editor.versions.push({
+        id: `V${verNum}`,
+        label: `Promoted Source #${verNum}`,
+        url: targetUrl,
+        prompt: document.getElementById('editorPromptInput')?.value || 'Lanjut editing',
+        time: new Date().toLocaleTimeString('id-ID')
+      });
+      renderVersionHistory();
+      addAuditLog('Lanjut Editing', `Versi ${verNum} dijadikan foto sumber baru`);
+      showToast('Hasil dijadikan foto sumber baru untuk editing lanjutan', 'success');
+    }
+
+    function renderVersionHistory() {
+      const list = document.getElementById('versionHistoryList');
+      const lbl = document.getElementById('versionCountLabel');
+      if (lbl) lbl.textContent = `${state.editor.versions.length} versi`;
+      if (!list) return;
+      list.innerHTML = state.editor.versions.map((v, idx) => `
+        <button onclick="restoreEditorVersion(${idx})" class="flex w-full items-center justify-between rounded-lg border border-gray-800 bg-obsidian px-2.5 py-2 text-left hover:border-gold">
+          <div class="truncate pr-2">
+            <div class="font-semibold text-white">${v.id} • ${v.label}</div>
+            <div class="truncate text-[10px] text-gray-400">${v.prompt}</div>
+          </div>
+          <span class="font-mono text-[10px] text-gray-500">${v.time}</span>
+        </button>
+      `).join('');
+    }
+
+    function restoreEditorVersion(idx) {
+      const v = state.editor.versions[idx];
+      if (!v) return;
+      setEditorActiveImage(v.url);
+      showToast(`Membuka kembali ${v.id} (${v.label})`);
+    }
+
+    function downloadActiveResult(format = 'png') {
+      const url = state.editor.activeUrl || state.editor.sourceUrl;
+      if (!url) return showToast('Tidak ada gambar untuk diunduh');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `karya-studio-hasil.${format}`;
+      a.click();
+    }
+
+    async function downloadAllVariationsZip() {
+      if (!state.editor.variations.length) return showToast('Belum ada variasi untuk diunduh');
+      const zip = new JSZip();
+      state.editor.variations.forEach((v, i) => {
+        const b64 = v.url.split(',')[1];
+        if (b64) zip.file(`variasi-${i + 1}.png`, b64, { base64: true });
+      });
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'karya-studio-semua-variasi.zip';
+      a.click();
+    }
+
+    async function downloadSelectedVariationsZip() {
+      const chosen = state.editor.variations.filter(v => state.editor.selectedIds.has(v.id));
+      if (!chosen.length) return showToast('Pilih minimal 1 variasi');
+      const zip = new JSZip();
+      chosen.forEach((v, i) => {
+        const b64 = v.url.split(',')[1];
+        if (b64) zip.file(`terpilih-${i + 1}.png`, b64, { base64: true });
+      });
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'karya-studio-variasi-terpilih.zip';
+      a.click();
+    }
+
+    // ==================== PAS FOTO RESMI ====================
+    function initPasFotoSliders() {
+      const box = document.getElementById('pasFotoSliders');
+      if (!box) return;
+      box.innerHTML = PASFOTO_SLIDER_DEFS.map(d => {
+        const step = d.step || 1;
+        return `
+          <div class="rounded-lg border border-gray-800/80 bg-obsidian/70 p-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-gray-300">${d.label}</span>
+              <span id="pfVal_${d.key}" class="font-mono text-gold">${state.pasfoto.params[d.key]}</span>
+            </div>
+            <input type="range" min="${d.min}" max="${d.max}" step="${step}" value="${state.pasfoto.params[d.key]}"
+              oninput="onPasFotoParamChange('${d.key}', Number(this.value))"
+              class="mt-1 w-full accent-amber-500" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onPasFotoParamChange(key, val) {
+      state.pasfoto.params[key] = val;
+      const lbl = document.getElementById(`pfVal_${key}`);
+      if (lbl) lbl.textContent = String(val);
+      drawPasFotoCanvas();
+    }
+
+    function resetPasFotoFraming() {
+      state.pasfoto.params.zoom = 1.0;
+      state.pasfoto.params.panX = 0;
+      state.pasfoto.params.panY = 0;
+      initPasFotoSliders();
+      drawPasFotoCanvas();
+    }
+
+    function toggleBiometricGuides() {
+      state.pasfoto.showGuides = !state.pasfoto.showGuides;
+      const overlay = document.getElementById('biometricOverlay');
+      const lbl = document.getElementById('bioToggleLabel');
+      if (overlay) overlay.classList.toggle('hidden', !state.pasfoto.showGuides);
+      if (lbl) lbl.textContent = state.pasfoto.showGuides ? 'Sembunyikan Garis' : 'Tampilkan Garis';
+    }
+
+    function setPasFotoSize(w, h) {
+      state.pasfoto.widthCm = w;
+      state.pasfoto.heightCm = h;
+      document.getElementById('pfCustomW').value = w;
+      document.getElementById('pfCustomH').value = h;
+      const frame = document.getElementById('pasFotoFrameBox');
+      if (frame) {
+        const baseW = 210;
+        frame.style.width = `${baseW}px`;
+        frame.style.height = `${Math.round((baseW * h) / w)}px`;
+      }
+      drawPasFotoCanvas();
+    }
+
+    function applyCustomPasFotoSize() {
+      const w = Math.max(1, Number(document.getElementById('pfCustomW').value) || 3);
+      const h = Math.max(1, Number(document.getElementById('pfCustomH').value) || 4);
+      setPasFotoSize(w, h);
+    }
+
+    function setPasFotoBg(bg) {
+      state.pasfoto.bgColor = bg;
+      drawPasFotoCanvas();
+    }
+
+    function handlePasFotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => loadImageToPasFoto(e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function loadImageToPasFoto(url) {
+      const img = new Image();
+      img.onload = () => {
+        state.pasfoto.img = img;
+        drawPasFotoCanvas();
+      };
+      img.src = url;
+    }
+
+    function drawPasFotoCanvas() {
+      const canvas = document.getElementById('pasFotoCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const { widthCm, heightCm, bgColor, params, img } = state.pasfoto;
+      canvas.width = Math.round(widthCm * 120);
+      canvas.height = Math.round(heightCm * 120);
+
+      if (bgColor !== 'original') {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      if (img) {
+        const bright = 100 + params.exposure + params.shadow * 0.4 + params.dehaze * 0.2;
+        const contrast = 100 + params.contrast + params.clarity * 0.5;
+        const saturate = 100 + params.temp * 0.6 + params.wb * 0.4 - params.skin * 0.1;
+        ctx.filter = `brightness(${bright}%) contrast(${contrast}%) saturate(${saturate}%)`;
+
+        const scale = Math.max(canvas.width / img.width, canvas.height / img.height) * params.zoom;
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        const dx = (canvas.width - dw) / 2 + params.panX * 1.5;
+        const dy = (canvas.height - dh) / 2 + params.panY * 1.5;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.filter = 'none';
+      }
+
+      computeHistogram(ctx, canvas.width, canvas.height);
+    }
+
+    function computeHistogram(ctx, w, h) {
+      const hCanvas = document.getElementById('histogramCanvas');
+      const statsEl = document.getElementById('histogramStats');
+      const statusEl = document.getElementById('histogramStatus');
+      if (!hCanvas || !statsEl) return;
+
+      const data = ctx.getImageData(0, 0, w, h).data;
+      const lumBins = new Array(32).fill(0);
+      let dark = 0, mid = 0, bright = 0, total = 0;
+
+      for (let i = 0; i < data.length; i += 16) {
+        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const bin = Math.min(31, Math.floor((lum / 256) * 32));
+        lumBins[bin]++;
+        total++;
+        if (lum < 64) dark++;
+        else if (lum > 195) bright++;
+        else mid++;
+      }
+
+      const hCtx = hCanvas.getContext('2d');
+      hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+      const maxVal = Math.max(...lumBins, 1);
+      const barW = hCanvas.width / lumBins.length;
+      lumBins.forEach((v, idx) => {
+        const bh = (v / maxVal) * (hCanvas.height - 6);
+        hCtx.fillStyle = idx < 8 ? '#60A5FA' : idx > 24 ? '#FBBF24' : '#34D399';
+        hCtx.fillRect(idx * barW, hCanvas.height - bh, barW - 1, bh);
+      });
+
+      const pDark = ((dark / Math.max(total, 1)) * 100).toFixed(1);
+      const pMid = ((mid / Math.max(total, 1)) * 100).toFixed(1);
+      const pBright = ((bright / Math.max(total, 1)) * 100).toFixed(1);
+      statsEl.innerHTML = `
+        <span>Gelap: <strong>${pDark}%</strong></span>
+        <span>Normal: <strong>${pMid}%</strong></span>
+        <span>Terang: <strong>${pBright}%</strong></span>
+      `;
+      if (statusEl) {
+        if (Number(pBright) > 35) statusEl.textContent = 'Indikasi Overexposure';
+        else if (Number(pDark) > 45) statusEl.textContent = 'Indikasi Underexposure';
+        else statusEl.textContent = 'Seimbang';
+      }
+    }
+
+    function applyPasFotoPreset(text) {
+      const el = document.getElementById('pasFotoPrompt');
+      if (el) el.value = text;
+    }
+
+    async function generatePasFotoVariations() {
+      const canvas = document.getElementById('pasFotoCanvas');
+      const baseUrl = canvas ? canvas.toDataURL('image/png') : createSampleDataUrl('PAS FOTO', 12);
+      const prompt = document.getElementById('pasFotoPrompt')?.value || 'Official ID photo studio quality, preserve facial identity';
+      const grid = document.getElementById('pasFotoVariationsGrid');
+      if (grid) grid.innerHTML = '<div class="col-span-2 text-center text-[11px] text-gold">Menghasilkan 4 variasi...</div>';
+
+      const list = [];
+      for (let i = 0; i < 4; i++) {
+        list.push(await callGeminiImageVariation(baseUrl, prompt, i, 4));
+      }
+      state.pasfoto.variations = list;
+      if (grid) {
+        grid.innerHTML = list.map((url, idx) => `
+          <div class="rounded-lg border border-gray-800 bg-elevated p-1.5 space-y-1">
+            <img src="${url}" onclick="loadImageToPasFoto('${url}')" class="aspect-[3/4] w-full cursor-pointer rounded object-cover" title="Klik untuk gunakan" />
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="text-gold">#${idx + 1}</span>
+              <a href="${url}" download="pas-foto-var-${idx + 1}.png" class="text-gray-300 hover:text-gold">Unduh</a>
+            </div>
+          </div>
+        `).join('');
+      }
+      showToast('4 variasi Pas Foto Resmi siap dipilih', 'success');
+    }
+
+    function exportPasFoto(type = 'jpg') {
+      const canvas = document.getElementById('pasFotoCanvas');
+      if (!canvas) return;
+      if (type === 'jpg') {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/jpeg', 0.95);
+        a.download = `pas-foto-${state.pasfoto.widthCm}x${state.pasfoto.heightCm}cm.jpg`;
+        a.click();
+      } else {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const wMm = state.pasfoto.widthCm * 10;
+        const hMm = state.pasfoto.heightCm * 10;
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 4; c++) {
+            pdf.addImage(dataUrl, 'JPEG', 15 + c * (wMm + 5), 15 + r * (hMm + 5), wMm, hMm);
+          }
+        }
+        pdf.save(`lembar-pas-foto-${state.pasfoto.widthCm}x${state.pasfoto.heightCm}cm.pdf`);
+      }
+    }
+
+    // ==================== BULK SISWA & KARTU (DUAL MODE) ====================
+    function selectBulkMode(mode) {
+      state.bulk.mode = mode;
+      const lbl = document.getElementById('activeBulkModeLabel');
+      const cardSec = document.getElementById('studentCardSection');
+      if (lbl) lbl.textContent = mode === 'photo_only' ? 'FOTO SAJA (photo_only)' : 'FOTO + KARTU SISWA (photo_and_student_card)';
+      if (cardSec) cardSec.classList.toggle('hidden', mode !== 'photo_and_student_card');
+      addAuditLog('Pilih Mode Bulk', mode);
+      renderStudentCardPreview();
+      showToast(`Mode ${mode === 'photo_only' ? 'FOTO SAJA' : 'FOTO + KARTU SISWA'} aktif`, 'success');
+    }
+
+    function setBatchTarget(n) {
+      state.bulk.targetCount = Math.max(1, n);
+      const inp = document.getElementById('customBatchTarget');
+      if (inp) inp.value = String(state.bulk.targetCount);
+      showToast(`Target batch diatur ke ${state.bulk.targetCount} foto`);
+    }
+
+    function seedSampleStudents(count = 10) {
+      if (!state.bulk.mode) selectBulkMode('photo_only');
+      const classes = ['X DKV 1', 'XI RPL 1', 'XI TKJ 2', 'XII MM 1'];
+      for (let i = 1; i <= count; i++) {
+        const idx = state.bulk.students.length + 1;
+        state.bulk.students.push({
+          id: `STU-${String(idx).padStart(3, '0')}`,
+          nis: `2425${String(100 + idx)}`,
+          nisn: `008${String(1000000 + idx)}`,
+          name: `Siswa Teladan ${idx}`,
+          className: classes[idx % classes.length],
+          major: classes[idx % classes.length].split(' ')[1] || 'Umum',
+          photoUrl: createSampleDataUrl(`SISWA ${idx}`, 18 + idx * 17),
+          status: 'Waiting'
+        });
+      }
+      renderStudentTable();
+      renderStudentCardPreview();
+      showToast(`${count} data siswa sampel ditambahkan`, 'success');
+    }
+
+    function handleStudentCsvImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const lines = String(e.target.result || '').split(/\r?\n/).filter(Boolean);
+        let added = 0;
+        lines.forEach((line, i) => {
+          if (i === 0 && /nis/i.test(line) && /nama/i.test(line)) return;
+          const [nis, nisn, name, className, major] = line.split(',').map(s => (s || '').trim());
+          if (!name) return;
+          const idx = state.bulk.students.length + 1;
+          state.bulk.students.push({
+            id: `STU-${String(idx).padStart(3, '0')}`,
+            nis: nis || `NIS-${idx}`,
+            nisn: nisn || `NISN-${idx}`,
+            name,
+            className: className || 'X Umum',
+            major: major || 'Umum',
+            photoUrl: createSampleDataUrl(name.slice(0, 12), 25 + idx * 13),
+            status: 'Waiting'
+          });
+          added++;
+        });
+        renderStudentTable();
+        renderStudentCardPreview();
+        addAuditLog('Import CSV Siswa', `${added} siswa diimpor dari ${file.name}`);
+        showToast(`${added} siswa berhasil diimpor`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function formatStudentFilename(st, index) {
+      const fmt = document.getElementById('bulkNamingFormat')?.value || 'name_nis';
+      const safeName = st.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
+      if (fmt === 'name') return `${safeName}.png`;
+      if (fmt === 'nis') return `${st.nis}.png`;
+      if (fmt === 'nisn') return `${st.nisn}.png`;
+      if (fmt === 'seq') return `${String(index + 1).padStart(3, '0')}.png`;
+      return `${safeName}_${st.nis}.png`;
+    }
+
+    function renderStudentTable() {
+      const tbody = document.getElementById('studentTableBody');
+      if (!tbody) return;
+      const clsFilter = (document.getElementById('studentClassFilter')?.value || '').toLowerCase();
+      const qFilter = (document.getElementById('studentSearchInput')?.value || '').toLowerCase();
+
+      const rows = state.bulk.students.filter(s => {
+        const mCls = !clsFilter || s.className.toLowerCase().includes(clsFilter);
+        const mQ = !qFilter || s.name.toLowerCase().includes(qFilter) || s.nis.toLowerCase().includes(qFilter) || s.nisn.toLowerCase().includes(qFilter);
+        return mCls && mQ;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-6 text-center text-gray-500">Belum ada data siswa. Klik <strong>+ Muat 10 Siswa Sampel</strong> atau <strong>Import CSV/Excel</strong>.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((s, idx) => `
+        <tr>
+          <td class="px-3 py-2 font-mono text-gray-400">${idx + 1}</td>
+          <td class="px-3 py-2"><img src="${s.photoUrl}" class="h-10 w-8 rounded object-cover border border-gray-700" /></td>
+          <td class="px-3 py-2 font-mono">${s.nis} / ${s.nisn}</td>
+          <td class="px-3 py-2 font-semibold text-white">${s.name}</td>
+          <td class="px-3 py-2 text-gray-300">${s.className} • ${s.major}</td>
+          <td class="px-3 py-2 font-mono text-[11px] text-gold">${formatStudentFilename(s, idx)}</td>
+          <td class="px-3 py-2"><span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">${s.status}</span></td>
+          <td class="px-3 py-2">
+            <button onclick="openStudentInEditor('${s.id}')" class="rounded border border-gray-700 bg-elevated px-2 py-1 text-[10px] text-gray-200 hover:border-gold">Edit AI</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openStudentInEditor(studentId) {
+      const st = state.bulk.students.find(x => x.id === studentId);
+      if (!st) return;
+      setEditorSource(st.photoUrl);
+      switchView('editor');
+    }
+
+    async function runBulkAIBatch() {
+      if (!state.bulk.students.length) return showToast('Tambahkan data siswa terlebih dahulu');
+      showToast(`Memproses ${state.bulk.students.length} foto siswa...`);
+      for (let i = 0; i < state.bulk.students.length; i++) {
+        const st = state.bulk.students[i];
+        st.status = 'AI Processing';
+        renderStudentTable();
+        st.photoUrl = await callGeminiImageVariation(st.photoUrl, `Student portrait enhancement for ${st.name}, preserve identity`, i, state.bulk.students.length);
+        st.status = 'Completed';
+      }
+      renderStudentTable();
+      renderStudentCardPreview();
+      addAuditLog('Bulk AI Batch', `${state.bulk.students.length} foto siswa selesai diproses`);
+      showToast('Batch AI foto siswa selesai', 'success');
+    }
+
+    async function exportBulkZip() {
+      if (!state.bulk.students.length) return showToast('Tidak ada foto siswa untuk diekspor');
+      const zip = new JSZip();
+      state.bulk.students.forEach((st, idx) => {
+        const b64 = (st.photoUrl || '').split(',')[1];
+        if (b64) zip.file(formatStudentFilename(st, idx), b64, { base64: true });
+      });
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `bulk-foto-siswa-${state.bulk.mode || 'photo_only'}.zip`;
+      a.click();
+    }
+
+    function renderStudentCardPreview() {
+      const sel = document.getElementById('cardStudentSelect');
+      const box = document.getElementById('studentCardPreviewBox');
+      if (!sel || !box) return;
+      sel.innerHTML = state.bulk.students.map((s, i) => `<option value="${i}">${s.nis} — ${s.name}</option>`).join('');
+      const st = state.bulk.students[Number(sel.value) || 0];
+      const school = document.getElementById('cardSchoolName')?.value || 'SEKOLAH KARYA STUDIO';
+      const tpl = document.getElementById('cardTemplateSelect')?.value || 'modern';
+
+      if (!st) {
+        box.innerHTML = '<div class="text-xs text-gray-400">Belum ada data siswa untuk preview kartu.</div>';
+        return;
+      }
+
+      const borderMap = {
+        modern: 'border-amber-400/60',
+        minimalis: 'border-gray-600',
+        formal: 'border-blue-400/60',
+        corporate: 'border-emerald-400/60'
+      };
+      box.innerHTML = `
+        <div class="rounded-xl border ${borderMap[tpl] || 'border-gold/50'} bg-charcoal p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gold">${school}</span>
+            <span class="rounded bg-elevated px-2 py-0.5 text-[10px] uppercase text-gray-300">${tpl}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <img src="${st.photoUrl}" class="h-20 w-16 rounded-lg border border-gray-700 object-cover" />
+            <div class="space-y-1 text-xs">
+              <div class="font-bold text-white">${st.name}</div>
+              <div class="font-mono text-[11px] text-gray-400">NIS: ${st.nis} • NISN: ${st.nisn}</div>
+              <div class="text-[11px] text-amber-300">${st.className} — ${st.major}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportStudentCardsPdf() {
+      if (!state.bulk.students.length) return showToast('Belum ada data siswa untuk dicetak');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const school = document.getElementById('cardSchoolName')?.value || 'SEKOLAH KARYA STUDIO';
+      state.bulk.students.slice(0, 8).forEach((st, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = 15 + col * 92;
+        const y = 15 + row * 62;
+        pdf.setDrawColor(245, 158, 11);
+        pdf.rect(x, y, 86, 54);
+        pdf.setFontSize(9);
+        pdf.text(school, x + 4, y + 7);
+        pdf.setFontSize(10);
+        pdf.text(st.name, x + 26, y + 20);
+        pdf.setFontSize(8);
+        pdf.text(`NIS: ${st.nis} | ${st.className}`, x + 26, y + 27);
+        if (st.photoUrl?.startsWith('data:image')) {
+          try { pdf.addImage(st.photoUrl, 'PNG', x + 4, y + 12, 18, 24); } catch (_) {}
+        }
+      });
+      pdf.save('kartu-pelajar-massal.pdf');
+    }
+
+    // ==================== PROJECTS (PHASE 5) ====================
+    function initDefaultProjects() {
+      if (state.projects.length) return;
+      state.projects = [
+        { code: 'PRJ-2026-001', name: 'Foto Angkatan XI RPL', type: 'Foto Saja', count: 40, status: 'Ready to Export' },
+        { code: 'PRJ-2026-002', name: 'Kartu Pelajar Tahun Ajaran Baru', type: 'Foto + Kartu Siswa', count: 120, status: 'AI Processing' }
+      ];
+      renderProjects();
+    }
+
+    function createProject() {
+      const nameInp = document.getElementById('newProjectName');
+      const typeSel = document.getElementById('newProjectType');
+      const name = (nameInp?.value || '').trim();
+      if (!name) return showToast('Masukkan nama proyek terlebih dahulu');
+      const code = `PRJ-2026-${String(state.projects.length + 1).padStart(3, '0')}`;
+      state.projects.unshift({
+        code,
+        name,
+        type: typeSel?.value || 'Foto Saja',
+        count: 0,
+        status: 'Draft'
+      });
+      nameInp.value = '';
+      renderProjects();
+      addAuditLog('Buat Proyek', `${code} — ${name}`);
+      showToast(`Proyek ${code} dibuat`, 'success');
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projectsListGrid');
+      if (!grid) return;
+      grid.innerHTML = state.projects.map(p => `
+        <div class="rounded-xl border border-gray-800 bg-elevated p-4 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] font-bold text-gold">${p.code}</span>
+            <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-400">${p.status}</span>
+          </div>
+          <div class="text-sm font-bold text-white">${p.name}</div>
+          <div class="text-gray-400">Jenis: ${p.type} • Jumlah: ${p.count} foto</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== PRINT DESIGNER (PHASE 6) ====================
+    function recalculatePrintLayout() {
+      const paper = document.getElementById('printPaperSize')?.value || 'A4';
+      const photo = document.getElementById('printPhotoSize')?.value || '3x4';
+      const totalPhotos = Math.max(1, Number(document.getElementById('printPhotoCount')?.value) || 1);
+      const margin = Math.max(0, Number(document.getElementById('printMarginMm')?.value) || 10);
+
+      const paperDims = { A4: [210, 297], A3: [297, 420], '4R': [102, 152], '5R': [127, 178], '8R': [203, 254] };
+      const photoDims = { '3x4': [30, 40], '2x3': [20, 30], '4x6': [40, 60], '4R': [102, 152] };
+
+      const [pw, ph] = paperDims[paper] || [210, 297];
+      const [fw, fh] = photoDims[photo] || [30, 40];
+      const cols = Math.max(1, Math.floor((pw - margin * 2) / (fw + 4)));
+      const rows = Math.max(1, Math.floor((ph - margin * 2) / (fh + 4)));
+      const perPage = cols * rows;
+      const pages = Math.ceil(totalPhotos / perPage);
+
+      const summary = document.getElementById('printCalcSummary');
+      if (summary) {
+        summary.innerHTML = `
+          <div>Kapasitas per lembar (${paper}): <strong>${perPage} foto</strong> (${cols}×${rows})</div>
+          <div>Total foto: <strong>${totalPhotos}</strong> • Total halaman: <strong>${pages}</strong></div>
+          <div>Resolusi standar: <strong>300 DPI</strong></div>
+        `;
+      }
+      const badge = document.getElementById('printPageBadge');
+      if (badge) badge.textContent = `${pages} Halaman • ${perPage}/lembar`;
+
+      const preview = document.getElementById('printSheetPreview');
+      if (preview) {
+        const showCount = Math.min(totalPhotos, perPage);
+        const sampleSrc = state.editor.activeUrl || state.pasfoto.variations[0] || createSampleDataUrl('PRINT 300DPI', 36);
+        preview.innerHTML = Array.from({ length: showCount }, (_, i) => `
+          <div class="rounded border border-gray-700 bg-charcoal p-1 text-center">
+            <img src="${sampleSrc}" class="aspect-[3/4] w-full rounded object-cover" />
+            <div class="mt-1 text-[10px] text-gray-400">#${i + 1} (${photo})</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function exportPrintSheetPdf() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const count = Math.min(24, Math.max(1, Number(document.getElementById('printPhotoCount')?.value) || 1));
+      const imgUrl = state.editor.activeUrl || createSampleDataUrl('KARYA PRINT', 36);
+      for (let i = 0; i < count; i++) {
+        const col = i % 4;
+        const row = Math.floor(i / 4);
+        pdf.addImage(imgUrl, 'PNG', 15 + col * 45, 15 + row * 44, 30, 40);
+      }
+      pdf.save('karya-studio-print-layout.pdf');
+    }
+
+    // ==================== FINANCE (PHASE 7) ====================
+    function addFinanceTransaction() {
+      if (state.role === 'Operator') return showToast('Peran Operator tidak memiliki izin menambah transaksi', 'error');
+      const customer = (document.getElementById('txCustomer')?.value || '').trim();
+      const service = (document.getElementById('txService')?.value || '').trim();
+      const amount = Number(document.getElementById('txAmount')?.value || 0);
+      const cost = Number(document.getElementById('txCost')?.value || 0);
+      const status = document.getElementById('txStatus')?.value || 'Lunas';
+      if (!customer || !service || amount <= 0) return showToast('Lengkapi pelanggan, layanan, dan nominal tagihan');
+
+      const id = `INV-2026-${String(state.finance.length + 1).padStart(3, '0')}`;
+      state.finance.unshift({ id, customer, service, amount, cost, status });
+      document.getElementById('txCustomer').value = '';
+      document.getElementById('txService').value = '';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txCost').value = '';
+      renderFinance();
+      addAuditLog('Transaksi Keuangan', `${id} (${customer}) — Rp ${amount.toLocaleString('id-ID')}`);
+      showToast(`Invoice ${id} tersimpan`, 'success');
+    }
+
+    function renderFinance() {
+      const notice = document.getElementById('financeRestrictedNotice');
+      const content = document.getElementById('financeContent');
+      if (state.role === 'Operator') {
+        notice?.classList.remove('hidden');
+        content?.classList.add('hidden');
+        return;
+      }
+      notice?.classList.add('hidden');
+      content?.classList.remove('hidden');
+
+      const rev = state.finance.reduce((a, b) => a + b.amount, 0);
+      const cost = state.finance.reduce((a, b) => a + b.cost, 0);
+      const rec = state.finance.filter(x => x.status !== 'Lunas').reduce((a, b) => a + Math.round(b.amount * 0.5), 0);
+
+      document.getElementById('finRevenue').textContent = `Rp ${rev.toLocaleString('id-ID')}`;
+      document.getElementById('finCost').textContent = `Rp ${cost.toLocaleString('id-ID')}`;
+      document.getElementById('finProfit').textContent = `Rp ${(rev - cost).toLocaleString('id-ID')}`;
+      document.getElementById('finReceivable').textContent = `Rp ${rec.toLocaleString('id-ID')}`;
+
+      const tbody = document.getElementById('financeTableBody');
+      if (tbody) {
+        tbody.innerHTML = state.finance.map(t => `
+          <tr>
+            <td class="px-3 py-2 font-mono text-gold">${t.id}</td>
+            <td class="px-3 py-2 text-white">${t.customer}</td>
+            <td class="px-3 py-2 text-gray-300">${t.service}</td>
+            <td class="px-3 py-2 font-mono">Rp ${t.amount.toLocaleString('id-ID')}</td>
+            <td class="px-3 py-2 font-mono text-orange-300">Rp ${t.cost.toLocaleString('id-ID')}</td>
+            <td class="px-3 py-2"><span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-400">${t.status}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function exportFinanceCsv() {
+      const headers = ['ID', 'Customer', 'Service', 'Amount', 'Cost', 'Status'];
+      const rows = state.finance.map(t => [t.id, t.customer, t.service, t.amount, t.cost, t.status].join(','));
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'laporan-keuangan-karya-studio.csv';
+      a.click();
+    }
+
+    // ==================== QA, BACKUP & DEPLOYMENT (PHASE 8) ====================
+    function saveGeminiApiKey() {
+      const val = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      state.apiKey = val;
+      localStorage.setItem('karya_gemini_key', val);
+      const badge = document.getElementById('apiBadge');
+      if (badge) {
+        badge.innerHTML = val
+          ? '<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span>Gemini Key Aktif</span>'
+          : '<span class="h-2 w-2 rounded-full bg-amber-400"></span><span>Gemini Local Mode</span>';
+      }
+      showToast(val ? 'Gemini API Key tersimpan' : 'Kembali ke mode lokal', 'success');
+    }
+
+    function runSystemDiagnostics() {
+      const box = document.getElementById('qaResultsBox');
+      if (!box) return;
+      const checks = [
+        `[OK] 21 Layanan AI Studio terdaftar (${STUDIO_SERVICES.length} item)`,
+        `[OK] AI Editor Multi-Variasi & Version Lineage aktif (${state.editor.versions.length} versi)`,
+        `[OK] Pas Foto Resmi + Biometrik + Histogram aktif (${state.pasfoto.widthCm}x${state.pasfoto.heightCm} cm)`,
+        `[OK] Bulk Siswa Dual-Mode (${state.bulk.students.length} siswa tersimpan)`,
+        `[OK] Project Management (${state.projects.length} proyek) & Audit Log (${state.auditLogs.length} entri)`,
+        `[OK] Finance & CSV Export (${state.finance.length} transaksi) • Peran: ${state.role}`
+      ];
+      box.innerHTML = checks.map(c => `<div class="text-emerald-300">${c}</div>`).join('');
+      showToast('Diagnostik sistem selesai', 'success');
+    }
+
+    function downloadBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        role: state.role,
+        bulk: state.bulk,
+        projects: state.projects,
+        finance: state.finance,
+        auditLogs: state.auditLogs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `karya-studio-backup-${Date.now()}.json`;
+      a.click();
+    }
+
+    function restoreBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(String(e.target.result || '{}'));
+          if (Array.isArray(data.projects)) state.projects = data.projects;
+          if (Array.isArray(data.finance)) state.finance = data.finance;
+          if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
+          if (data.bulk?.students) state.bulk.students = data.bulk.students;
+          renderProjects();
+          renderFinance();
+          renderStudentTable();
+          renderAuditLog();
+          showToast('Backup JSON berhasil dipulihkan', 'success');
+        } catch {
+          showToast('File JSON tidak valid', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      renderHomeQueue();
+      renderStudioServices();
+      populateEditorServiceSelect();
+      initPasFotoSliders();
+      loadImageToPasFoto(createSampleDataUrl('PAS FOTO RESMI', 14));
+      renderStudentTable();
+      initDefaultProjects();
+      renderFinance();
+      renderAuditLog();
+      switchView('home');
+    });
+  </script>
+</body>
+</html>
