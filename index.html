@@ -270,9 +270,19 @@
         <div class="lg:col-span-3 space-y-4 rounded-2xl border border-gray-800 bg-charcoal p-4">
           <h2 class="text-sm font-bold text-white">Instruksi &amp; Parameter AI</h2>
 
-          <div class="space-y-1.5">
-            <label class="block text-[11px] text-gray-400">Instruksi Prompt AI</label>
-            <textarea id="editorPromptInput" rows="4" class="w-full rounded-xl border border-gray-700 bg-elevated p-2.5 text-xs text-white placeholder-gray-500 focus:border-gold focus:outline-none"></textarea>
+          <div class="relative space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-[11px] text-gray-400">Instruksi Prompt AI</label>
+              <span class="text-[10px] text-gold/90">Ketik <strong>/</strong> untuk perintah cepat</span>
+            </div>
+            <textarea id="editorPromptInput" rows="4"
+              oninput="handleSlashPromptInput(event)"
+              onkeydown="handleSlashPromptKeydown(event)"
+              placeholder="Ketik / untuk memunculkan perintah prompt..."
+              class="w-full rounded-xl border border-gray-700 bg-elevated p-2.5 text-xs text-white placeholder-gray-500 focus:border-gold focus:outline-none"></textarea>
+            <div id="slashCommandMenu"
+                 class="hidden absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-amber-500/40 bg-charcoal p-1.5 shadow-2xl">
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
