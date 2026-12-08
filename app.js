@@ -22,6 +22,25 @@ const STUDIO_SERVICES = [
   { id: 21, name: 'Cetak Foto', cat: 'Cetak & Publikasi', desc: 'Persiapan cetak berbagai ukuran kertas & 300 DPI.', prompt: 'Print-ready photo finish, balanced contrast, accurate color reproduction.' }
 ];
 
+const SLASH_PROMPT_COMMANDS = [
+  { cmd: '/studio', title: 'Cahaya Studio Natural', prompt: 'Balanced studio softbox lighting, natural skin tone, clean portrait finish, preserve facial identity.' },
+  { cmd: '/wajah', title: 'Jaga Identitas Wajah', prompt: 'Strictly preserve original facial features, expression, age, and identity without altering face shape.' },
+  { cmd: '/retouch', title: 'Retouch Natural', prompt: 'Subtle natural skin retouch keeping pores and texture intact, remove minor blemishes cleanly.' },
+  { cmd: '/bg-merah', title: 'Latar Merah Resmi', prompt: 'Clean solid crimson red (#DC2626) studio background with even lighting and crisp subject edges.' },
+  { cmd: '/bg-biru', title: 'Latar Biru Resmi', prompt: 'Clean solid studio blue (#2563EB) studio background with even lighting and crisp subject edges.' },
+  { cmd: '/bg-putih', title: 'Latar Putih Bersih', prompt: 'Clean pure white studio background with soft natural contact shadow, preserve facial identity.' },
+  { cmd: '/hapus-objek', title: 'Hapus Objek Pengganggu', prompt: 'Cleanly remove distracting objects and fill the area seamlessly with matching background texture.' },
+  { cmd: '/hd', title: 'Peningkatan Detail & Denoise', prompt: 'High-clarity enhancement, reduce noise and grain, sharpen fine details naturally without over-smoothing.' },
+  { cmd: '/wisuda', title: 'Nuansa Wisuda Elegan', prompt: 'Formal graduation portrait lighting, rich balanced contrast, clean background, preserve facial identity.' },
+  { cmd: '/profesi-pilot', title: 'Profesi Pilot Kokpit', prompt: 'Portrait wearing a formal pilot uniform inside a modern cockpit, realistic lighting and depth, preserve original facial identity.' },
+  { cmd: '/profesi-dokter', title: 'Profesi Dokter / Medis', prompt: 'Professional medical doctor portrait wearing a clean white coat and stethoscope, soft studio lighting, preserve original facial identity.' },
+  { cmd: '/profesi-chef', title: 'Profesi Chef Kuliner', prompt: 'Chef portrait wearing a crisp double-breasted chef jacket in a warm kitchen or studio setting, preserve original facial identity.' },
+  { cmd: '/profesi-seragam', title: 'Profesi Seragam Dinas', prompt: 'Clean formal uniform portrait with upright posture and even studio lighting, preserve original facial identity.' },
+  { cmd: '/hero-armor', title: 'Hero Armor Orisinal', prompt: 'Original armored hero suit with metallic and matte accents, dramatic studio rim light, preserve original facial identity.' },
+  { cmd: '/hero-vanguard', title: 'Hero Vanguard Sinematik', prompt: 'Original heroic cape and tactical suit in cinematic studio lighting, heroic framing, preserve original facial identity.' },
+  { cmd: '/hero-cosmic', title: 'Hero Cosmic / Sci-Fi', prompt: 'Original sci-fi hero suit with subtle energy accents and cinematic lighting, preserve original facial identity.' }
+];
+
 const PASFOTO_SLIDER_DEFS = [
   { key: 'exposure', label: '1. Exposure', min: -50, max: 50, val: 0 },
   { key: 'shadow', label: '2. Shadow Recovery', min: -50, max: 50, val: 0 },
@@ -79,6 +98,14 @@ const state = {
     { id: 'INV-2026-001', customer: 'SMK Karya Nusantara', service: 'Bulk Siswa 3x4 (100)', amount: 2500000, cost: 950000, status: 'Lunas' },
     { id: 'INV-2026-002', customer: 'Budi Santoso', service: 'Foto Wisuda & Studio', amount: 850000, cost: 220000, status: 'DP' }
   ]
+};
+
+const slashState = {
+  open: false,
+  matches: [],
+  activeIndex: 0,
+  tokenStart: -1,
+  tokenEnd: -1
 };
 
 function showToast(message, type = 'info') {
@@ -341,6 +368,118 @@ function applyEditorPreset(text) {
   el.value = el.value ? `${el.value}, ${text}` : text;
 }
 
+// ==================== SLASH COMMAND AUTOCOMPLETE ====================
+function findActiveSlashToken(text, caretPos) {
+  const beforeCaret = text.slice(0, caretPos);
+  const match = /(?:^|\s)(\/[a-zA-Z0-9_-]*)$/.exec(beforeCaret);
+  if (!match) return null;
+  const query = match[1].toLowerCase();
+  const tokenStart = beforeCaret.length - match[1].length;
+  return { query, tokenStart, tokenEnd: caretPos };
+}
+
+function handleSlashPromptInput(event) {
+  const el = event.target;
+  const token = findActiveSlashToken(el.value, el.selectionStart || 0);
+  if (!token) {
+    closeSlashMenu();
+    return;
+  }
+
+  const filtered = SLASH_PROMPT_COMMANDS.filter(item =>
+    item.cmd.toLowerCase().startsWith(token.query) ||
+    item.title.toLowerCase().includes(token.query.slice(1))
+  );
+
+  if (!filtered.length) {
+    closeSlashMenu();
+    return;
+  }
+
+  slashState.open = true;
+  slashState.matches = filtered;
+  slashState.activeIndex = 0;
+  slashState.tokenStart = token.tokenStart;
+  slashState.tokenEnd = token.tokenEnd;
+  renderSlashMenu();
+}
+
+function renderSlashMenu() {
+  const menu = document.getElementById('slashCommandMenu');
+  if (!menu || !slashState.open) return;
+
+  menu.innerHTML = slashState.matches.map((item, idx) => {
+    const active = idx === slashState.activeIndex;
+    return `
+      <button type="button"
+        onmousedown="event.preventDefault(); applySlashCommand(${idx})"
+        class="flex w-full flex-col items-start rounded-lg px-2.5 py-2 text-left transition ${
+          active ? 'bg-amber-500/20 text-white border border-amber-500/40' : 'text-gray-300 hover:bg-elevated'
+        }">
+        <div class="flex w-full items-center justify-between gap-2">
+          <span class="font-mono text-[11px] font-bold text-gold">${item.cmd}</span>
+          <span class="text-[10px] text-gray-400">${item.title}</span>
+        </div>
+        <span class="mt-0.5 line-clamp-1 text-[10px] text-gray-400">${item.prompt}</span>
+      </button>
+    `;
+  }).join('');
+
+  menu.classList.remove('hidden');
+}
+
+function closeSlashMenu() {
+  slashState.open = false;
+  slashState.matches = [];
+  slashState.activeIndex = 0;
+  document.getElementById('slashCommandMenu')?.classList.add('hidden');
+}
+
+function applySlashCommand(index) {
+  const item = slashState.matches[index];
+  const el = document.getElementById('editorPromptInput');
+  if (!item || !el) return;
+
+  const current = el.value;
+  const before = current.slice(0, slashState.tokenStart);
+  const after = current.slice(slashState.tokenEnd);
+  const separator = before.trim().length > 0 && !before.endsWith('\n') && !before.endsWith(' ') ? ', ' : '';
+  const inserted = `${before}${separator}${item.prompt}${after.startsWith(' ') || after === '' ? '' : ' '}${after}`;
+
+  el.value = inserted;
+  closeSlashMenu();
+  el.focus();
+  const nextPos = (before + separator + item.prompt).length;
+  el.setSelectionRange(nextPos, nextPos);
+  showToast(`Slash ${item.cmd} diterapkan`, 'success');
+}
+
+function handleSlashPromptKeydown(event) {
+  if (!slashState.open) return;
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    slashState.activeIndex = (slashState.activeIndex + 1) % slashState.matches.length;
+    renderSlashMenu();
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    slashState.activeIndex = (slashState.activeIndex - 1 + slashState.matches.length) % slashState.matches.length;
+    renderSlashMenu();
+  } else if (event.key === 'Enter' || event.key === 'Tab') {
+    event.preventDefault();
+    applySlashCommand(slashState.activeIndex);
+  } else if (event.key === 'Escape') {
+    closeSlashMenu();
+  }
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#slashCommandMenu') && e.target.id !== 'editorPromptInput') {
+    closeSlashMenu();
+  }
+});
+
+// ==================== EDITOR & AI ENGINE ====================
 function openServiceInEditor(serviceId) {
   state.editor.serviceId = serviceId;
   populateEditorServiceSelect();
@@ -1328,6 +1467,7 @@ function runSystemDiagnostics() {
   if (!box) return;
   const checks = [
     `[OK] 21 Layanan AI Studio terdaftar (${STUDIO_SERVICES.length} item)`,
+    `[OK] Slash Command Autocomplete aktif (${SLASH_PROMPT_COMMANDS.length} perintah)`,
     `[OK] Model AI: ${state.model} • API Key: ${state.apiKey ? 'Terpasang' : 'Fallback Lokal'}`,
     `[OK] Bulk Siswa (${state.bulk.students.length} siswa) & Kartu Pelajar siap`,
     `[OK] Proyek (${state.projects.length}) & Audit Log (${state.auditLogs.length}) aktif`,
