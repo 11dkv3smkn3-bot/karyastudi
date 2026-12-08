@@ -23,22 +23,86 @@ const STUDIO_SERVICES = [
 ];
 
 const SLASH_PROMPT_COMMANDS = [
-  { cmd: '/studio', title: 'Cahaya Studio Natural', prompt: 'Balanced studio softbox lighting, natural skin tone, clean portrait finish, preserve facial identity.' },
-  { cmd: '/wajah', title: 'Jaga Identitas Wajah', prompt: 'Strictly preserve original facial features, expression, age, and identity without altering face shape.' },
-  { cmd: '/retouch', title: 'Retouch Natural', prompt: 'Subtle natural skin retouch keeping pores and texture intact, remove minor blemishes cleanly.' },
-  { cmd: '/bg-merah', title: 'Latar Merah Resmi', prompt: 'Clean solid crimson red (#DC2626) studio background with even lighting and crisp subject edges.' },
-  { cmd: '/bg-biru', title: 'Latar Biru Resmi', prompt: 'Clean solid studio blue (#2563EB) studio background with even lighting and crisp subject edges.' },
-  { cmd: '/bg-putih', title: 'Latar Putih Bersih', prompt: 'Clean pure white studio background with soft natural contact shadow, preserve facial identity.' },
-  { cmd: '/hapus-objek', title: 'Hapus Objek Pengganggu', prompt: 'Cleanly remove distracting objects and fill the area seamlessly with matching background texture.' },
-  { cmd: '/hd', title: 'Peningkatan Detail & Denoise', prompt: 'High-clarity enhancement, reduce noise and grain, sharpen fine details naturally without over-smoothing.' },
-  { cmd: '/wisuda', title: 'Nuansa Wisuda Elegan', prompt: 'Formal graduation portrait lighting, rich balanced contrast, clean background, preserve facial identity.' },
-  { cmd: '/profesi-pilot', title: 'Profesi Pilot Kokpit', prompt: 'Portrait wearing a formal pilot uniform inside a modern cockpit, realistic lighting and depth, preserve original facial identity.' },
-  { cmd: '/profesi-dokter', title: 'Profesi Dokter / Medis', prompt: 'Professional medical doctor portrait wearing a clean white coat and stethoscope, soft studio lighting, preserve original facial identity.' },
-  { cmd: '/profesi-chef', title: 'Profesi Chef Kuliner', prompt: 'Chef portrait wearing a crisp double-breasted chef jacket in a warm kitchen or studio setting, preserve original facial identity.' },
-  { cmd: '/profesi-seragam', title: 'Profesi Seragam Dinas', prompt: 'Clean formal uniform portrait with upright posture and even studio lighting, preserve original facial identity.' },
-  { cmd: '/hero-armor', title: 'Hero Armor Orisinal', prompt: 'Original armored hero suit with metallic and matte accents, dramatic studio rim light, preserve original facial identity.' },
-  { cmd: '/hero-vanguard', title: 'Hero Vanguard Sinematik', prompt: 'Original heroic cape and tactical suit in cinematic studio lighting, heroic framing, preserve original facial identity.' },
-  { cmd: '/hero-cosmic', title: 'Hero Cosmic / Sci-Fi', prompt: 'Original sci-fi hero suit with subtle energy accents and cinematic lighting, preserve original facial identity.' }
+  {
+    cmd: '/studio',
+    title: 'Cahaya Studio Natural',
+    prompt: 'Keep the exact facial identity, expression, and natural skin texture of the person in the reference photo. Studio portrait framing with balanced softbox lighting, clean neutral studio backdrop, natural tones, sharp focus, no face distortion.'
+  },
+  {
+    cmd: '/wajah',
+    title: 'Jaga Identitas Wajah',
+    prompt: 'Strictly preserve the exact facial features, eye shape, nose, mouth, age, expression, and recognizable likeness of the person in the reference photo without altering face structure.'
+  },
+  {
+    cmd: '/retouch',
+    title: 'Retouch Natural',
+    prompt: 'Keep the exact facial identity and natural skin texture of the person in the reference photo. Subtle retouch removing minor blemishes while preserving pores, natural lighting, realistic finish, no plastic skin.'
+  },
+  {
+    cmd: '/bg-merah',
+    title: 'Latar Merah Resmi',
+    prompt: 'Keep the exact facial identity and expression of the person in the reference photo. Clean official portrait framing against a solid crimson red (#DC2626) studio background, even lighting on face and subject edges, sharp focus.'
+  },
+  {
+    cmd: '/bg-biru',
+    title: 'Latar Biru Resmi',
+    prompt: 'Keep the exact facial identity and expression of the person in the reference photo. Clean official portrait framing against a solid studio blue (#2563EB) background, even lighting on face and subject edges, sharp focus.'
+  },
+  {
+    cmd: '/bg-putih',
+    title: 'Latar Putih Bersih',
+    prompt: 'Keep the exact facial identity and expression of the person in the reference photo. Clean portrait framing against a pure white studio background with soft natural contact shadow, balanced lighting, sharp focus.'
+  },
+  {
+    cmd: '/hapus-objek',
+    title: 'Hapus Objek Pengganggu',
+    prompt: 'Keep the exact facial identity and main subject intact. Cleanly remove distracting background objects and fill the area seamlessly with matching surrounding texture, consistent lighting, realistic photo.'
+  },
+  {
+    cmd: '/hd',
+    title: 'Peningkatan Detail & Denoise',
+    prompt: 'Keep the exact facial identity and natural likeness of the person in the reference photo. High-clarity enhancement reducing noise and grain while keeping fine details sharp and natural, balanced contrast, no over-smoothing.'
+  },
+  {
+    cmd: '/wisuda',
+    title: 'Nuansa Wisuda Elegan',
+    prompt: 'Keep the exact facial identity, features, and expression of the person in the reference photo. Formal graduation portrait wearing graduation attire, celebratory studio or campus backdrop, balanced lighting matching face and attire, sharp focus.'
+  },
+  {
+    cmd: '/profesi-pilot',
+    title: 'Profesi Pilot Kokpit',
+    prompt: 'Keep the exact facial identity, features, expression, and natural skin texture of the person in the reference photo. Replace clothing and scene with an airline pilot wearing a crisp dark navy pilot uniform with shoulder stripes and tie, inside a modern aircraft cockpit. Match head angle and lighting direction evenly across face and uniform, realistic photography, sharp focus, no face distortion.'
+  },
+  {
+    cmd: '/profesi-dokter',
+    title: 'Profesi Dokter / Medis',
+    prompt: 'Keep the exact facial identity, features, expression, and natural skin texture of the person in the reference photo. Replace clothing and scene with a medical doctor wearing a clean white coat over smart attire with a stethoscope, in a bright modern clinic setting. Match head angle and soft studio lighting evenly across face and coat, realistic photography, sharp focus, no face distortion.'
+  },
+  {
+    cmd: '/profesi-chef',
+    title: 'Profesi Chef Kuliner',
+    prompt: 'Keep the exact facial identity, features, expression, and natural skin texture of the person in the reference photo. Replace clothing and scene with a culinary chef wearing a crisp double-breasted chef jacket, in a warm professional kitchen or studio backdrop. Match head angle and lighting direction across face and jacket, realistic photography, sharp focus, no face distortion.'
+  },
+  {
+    cmd: '/profesi-seragam',
+    title: 'Profesi Seragam Dinas',
+    prompt: 'Keep the exact facial identity, features, expression, and natural skin texture of the person in the reference photo. Replace clothing and scene with a clean formal service uniform with neat posture, set against a structured official backdrop. Match lighting and head angle cleanly across face and uniform, realistic photography, sharp focus, no face distortion.'
+  },
+  {
+    cmd: '/hero-armor',
+    title: 'Hero Armor Orisinal',
+    prompt: 'Keep the exact facial identity, features, and recognizable likeness of the person in the reference photo. Transform outfit and setting into an original metallic armored hero suit without a helmet covering the face, standing in a moody futuristic hangar with heroic framing. Blend rim light and key light naturally onto the face and armor, high detail, keep face clearly visible and recognizable.'
+  },
+  {
+    cmd: '/hero-vanguard',
+    title: 'Hero Vanguard Sinematik',
+    prompt: 'Keep the exact facial identity, features, and recognizable likeness of the person in the reference photo. Transform outfit and setting into an original tactical hero wearing a structured dark cape and shoulder guards over a fitted suit, set on a dramatic rooftop at dusk. Match cinematic lighting and shadows across face and cape, realistic texture, keep face clearly visible and recognizable.'
+  },
+  {
+    cmd: '/hero-cosmic',
+    title: 'Hero Cosmic / Sci-Fi',
+    prompt: 'Keep the exact facial identity, features, and recognizable likeness of the person in the reference photo. Transform outfit and setting into an original sci-fi hero suit with subtle glowing energy accents, set against a deep cosmic or futuristic space-station backdrop. Blend directional lighting onto the face naturally, crisp detail, keep face clearly visible and recognizable.'
+  }
 ];
 
 const PASFOTO_SLIDER_DEFS = [
@@ -57,8 +121,26 @@ const PASFOTO_SLIDER_DEFS = [
   { key: 'panY', label: 'Framing: Geser Y', min: -150, max: 150, val: 0 }
 ];
 
+const FACESWAP_TARGET_TEMPLATES = [
+  { label: 'Pilot Kokpit', hue: 215, tag: 'TARGET • PILOT UNIFORM' },
+  { label: 'Dokter Klinis', hue: 195, tag: 'TARGET • DOCTOR COAT' },
+  { label: 'Chef Kuliner', hue: 28, tag: 'TARGET • CHEF JACKET' },
+  { label: 'Hero Armor', hue: 355, tag: 'TARGET • HERO ARMOR' }
+];
+
+const PROVIDER_BADGE_LABELS = {
+  pollinations: 'Pollinations (T2I)',
+  openai: 'OpenAI gpt-image-1',
+  replicate: 'Replicate FLUX',
+  fal: 'fal.ai FLUX',
+  custom: 'Custom Endpoint'
+};
+
 const state = {
   role: 'Admin',
+  activeProvider: localStorage.getItem('karya_active_provider') || 'pollinations',
+  providerKey: localStorage.getItem('karya_provider_key') || '',
+  providerCustomUrl: localStorage.getItem('karya_provider_custom_url') || '',
   apiKey: localStorage.getItem('karya_gemini_key') || '',
   model: localStorage.getItem('karya_gemini_model') || 'gemini-nano-banana-2.1',
   queue: [],
@@ -72,6 +154,10 @@ const state = {
     variations: [],
     selectedIds: new Set(),
     favoriteIds: new Set()
+  },
+  faceswap: {
+    targetUrl: '',
+    targetLabel: 'Pilot Kokpit'
   },
   pasfoto: {
     img: null,
@@ -107,6 +193,8 @@ const slashState = {
   tokenStart: -1,
   tokenEnd: -1
 };
+
+let quotaExhaustedInBatch = false;
 
 function showToast(message, type = 'info') {
   const container = document.getElementById('toastContainer');
@@ -479,7 +567,7 @@ document.addEventListener('click', e => {
   }
 });
 
-// ==================== EDITOR & AI ENGINE ====================
+// ==================== EDITOR, PROVIDERS & FALLBACK ====================
 function openServiceInEditor(serviceId) {
   state.editor.serviceId = serviceId;
   populateEditorServiceSelect();
@@ -523,7 +611,7 @@ function setEditorSource(url) {
   }
 }
 
-function renderStyledVariationCanvas(srcUrl, idx, label) {
+function renderStyledVariationCanvas(srcUrl, idx, label, promptText = '') {
   return new Promise(resolve => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -532,23 +620,57 @@ function renderStyledVariationCanvas(srcUrl, idx, label) {
       c.width = img.width || 600;
       c.height = img.height || 800;
       const ctx = c.getContext('2d');
-      const filters = [
-        'contrast(1.08) brightness(1.04) saturate(1.08)',
-        'contrast(1.03) brightness(1.08) saturate(0.98)',
-        'contrast(1.12) brightness(1.01) saturate(1.14)',
-        'contrast(1.06) brightness(1.05) sepia(0.08)',
-        'contrast(1.10) brightness(1.03) saturate(1.06)',
-        'contrast(1.05) brightness(1.07) saturate(1.02)'
+
+      const lowerPrompt = String(promptText).toLowerCase();
+      const isHero = lowerPrompt.includes('hero') || lowerPrompt.includes('armor') || lowerPrompt.includes('cosmic') || lowerPrompt.includes('vanguard');
+      const isProfession = lowerPrompt.includes('pilot') || lowerPrompt.includes('dokter') || lowerPrompt.includes('chef') || lowerPrompt.includes('uniform') || lowerPrompt.includes('profesi');
+
+      const presets = [
+        { filter: 'contrast(1.12) brightness(1.05) saturate(1.15)', tint: 'rgba(245, 158, 11, 0.14)', edge: 'rgba(15, 23, 42, 0.55)' },
+        { filter: 'contrast(1.15) brightness(1.02) saturate(1.22) hue-rotate(-12deg)', tint: 'rgba(59, 130, 246, 0.16)', edge: 'rgba(10, 15, 30, 0.62)' },
+        { filter: 'contrast(1.18) brightness(0.98) saturate(1.25) hue-rotate(14deg)', tint: 'rgba(220, 38, 38, 0.15)', edge: 'rgba(20, 8, 12, 0.65)' },
+        { filter: 'contrast(1.08) brightness(1.08) saturate(1.05)', tint: 'rgba(16, 185, 129, 0.12)', edge: 'rgba(12, 24, 20, 0.45)' },
+        { filter: 'contrast(1.20) brightness(1.03) saturate(1.30) hue-rotate(-25deg)', tint: 'rgba(139, 92, 246, 0.16)', edge: 'rgba(15, 10, 30, 0.65)' },
+        { filter: 'contrast(1.10) brightness(1.06) saturate(0.92)', tint: 'rgba(251, 191, 36, 0.12)', edge: 'rgba(24, 24, 27, 0.50)' }
       ];
-      ctx.filter = filters[idx % filters.length];
+
+      const preset = presets[idx % presets.length];
+
+      ctx.filter = preset.filter;
       ctx.drawImage(img, 0, 0, c.width, c.height);
       ctx.filter = 'none';
 
-      ctx.fillStyle = 'rgba(9,11,14,0.72)';
-      ctx.fillRect(14, c.height - 42, 230, 28);
+      const grad = ctx.createRadialGradient(
+        c.width * 0.5,
+        c.height * 0.4,
+        c.width * 0.18,
+        c.width * 0.5,
+        c.height * 0.5,
+        c.width * 0.85
+      );
+      grad.addColorStop(0, preset.tint);
+      grad.addColorStop(1, preset.edge);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.lineWidth = isHero ? 8 : 4;
+      ctx.strokeStyle = isHero
+        ? 'rgba(251, 191, 36, 0.75)'
+        : isProfession
+        ? 'rgba(56, 189, 248, 0.65)'
+        : 'rgba(245, 158, 11, 0.45)';
+      ctx.strokeRect(10, 10, c.width - 20, c.height - 20);
+
+      const themeLabel = isHero ? 'HERO MODE' : isProfession ? 'PROFESI MODE' : 'STUDIO MODE';
+      const badgeText = `VAR-0${idx + 1} • ${themeLabel} • ${label}`;
+      ctx.fillStyle = 'rgba(9, 11, 14, 0.84)';
+      ctx.fillRect(16, c.height - 46, Math.min(c.width - 32, 360), 30);
+
       ctx.fillStyle = '#FBBF24';
       ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(`VAR-0${idx + 1} • ${label}`, 22, c.height - 23);
+      ctx.textAlign = 'left';
+      ctx.fillText(badgeText, 24, c.height - 27);
+
       resolve(c.toDataURL('image/png'));
     };
     img.onerror = () => resolve(createSampleDataUrl(`VAR-0${idx + 1}`, 30 + idx * 25));
@@ -556,12 +678,125 @@ function renderStyledVariationCanvas(srcUrl, idx, label) {
   });
 }
 
+function updateHeaderProviderBadge() {
+  const badge = document.getElementById('apiBadge');
+  if (!badge) return;
+  const active = state.activeProvider;
+  if (active === 'pollinations') {
+    badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-sky-400"></span><span>${PROVIDER_BADGE_LABELS.pollinations}</span>`;
+  } else if (state.providerKey) {
+    badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span>${PROVIDER_BADGE_LABELS[active] || active}</span>`;
+  } else if (state.apiKey) {
+    badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span>${state.model}</span>`;
+  } else {
+    badge.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-400"></span><span>Local Fallback</span>';
+  }
+}
+
+function onActiveProviderChange() {
+  const val = document.getElementById('activeProviderDropdown')?.value || 'pollinations';
+  const customInput = document.getElementById('providerCustomUrlInput');
+  if (customInput) customInput.classList.toggle('hidden', val !== 'custom');
+}
+
+function saveProviderDropdownConfig() {
+  const active = document.getElementById('activeProviderDropdown')?.value || 'pollinations';
+  const apiKey = (document.getElementById('providerApiKeyInput')?.value || '').trim();
+  const customUrl = (document.getElementById('providerCustomUrlInput')?.value || '').trim();
+
+  state.activeProvider = active;
+  state.providerKey = apiKey;
+  state.providerCustomUrl = customUrl;
+
+  localStorage.setItem('karya_active_provider', active);
+  localStorage.setItem('karya_provider_key', apiKey);
+  localStorage.setItem('karya_provider_custom_url', customUrl);
+
+  updateHeaderProviderBadge();
+  showToast(`Provider aktif: ${PROVIDER_BADGE_LABELS[active] || active}`, 'success');
+}
+
+async function fetchPollinationsImageDataUrl(promptText, variationIndex) {
+  const seed = Math.floor(Math.random() * 900000) + 100000 + variationIndex;
+  const fullPrompt = `${promptText} (variation ${variationIndex + 1}, seed ${seed})`;
+  const encoded = encodeURIComponent(fullPrompt);
+  const query = new URLSearchParams({
+    width: '600',
+    height: '800',
+    seed: String(seed),
+    nologo: 'true'
+  });
+  if (state.providerKey) query.set('key', state.providerKey);
+
+  const url = `https://gen.pollinations.ai/image/${encoded}?${query.toString()}`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`Pollinations HTTP ${resp.status}`);
+
+  const blob = await resp.blob();
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function callSelectedProviderImage(promptText, variationIndex) {
+  const { activeProvider, providerKey, providerCustomUrl } = state;
+
+  if (activeProvider === 'pollinations') {
+    return await fetchPollinationsImageDataUrl(promptText, variationIndex);
+  }
+
+  if ((activeProvider === 'openai' || activeProvider === 'custom') && providerKey) {
+    const endpoint = activeProvider === 'custom'
+      ? providerCustomUrl
+      : 'https://api.openai.com/v1/images/generations';
+    if (!endpoint) throw new Error('Custom Base URL belum diisi');
+
+    const payload = activeProvider === 'custom'
+      ? { prompt: promptText, n: 1, size: '1024x1024' }
+      : { model: 'gpt-image-1', prompt: promptText, size: '1024x1024' };
+
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${providerKey}`
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) throw new Error(`${activeProvider} HTTP ${resp.status}`);
+    const data = await resp.json();
+    const b64 = data?.data?.[0]?.b64_json;
+    const url = data?.data?.[0]?.url;
+    if (b64) return `data:image/png;base64,${b64}`;
+    if (url) return url;
+    throw new Error('Respons gambar tidak ditemukan');
+  }
+
+  throw new Error(`Provider ${activeProvider} memerlukan API key atau proxy`);
+}
+
 async function callGeminiImageVariation(baseUrl, promptText, variationIndex, totalVariations) {
   const angles = ['Key-Light Studio', 'Softbox Natural', 'Rim-Light Editorial', 'Warm Balanced', 'Crisp Portrait', 'High-Key Clean'];
   const styleTag = angles[variationIndex % angles.length];
   const modelId = state.model || 'gemini-nano-banana-2.1';
 
-  if (state.apiKey) {
+  if (variationIndex === 0) {
+    quotaExhaustedInBatch = false;
+  }
+
+  // Jika user memilih selain gemini (mis. pollinations, openai, replicate, fal, custom)
+  if (state.activeProvider !== 'gemini' && !quotaExhaustedInBatch) {
+    try {
+      return await callSelectedProviderImage(`${promptText}. Style: ${styleTag}`, variationIndex);
+    } catch (err) {
+      console.warn('Selected provider failed:', err);
+      quotaExhaustedInBatch = true;
+      showToast(`${PROVIDER_BADGE_LABELS[state.activeProvider] || state.activeProvider} belum tersedia/gagal. Memakai mode lokal.`, 'error');
+    }
+  } else if (state.apiKey && !quotaExhaustedInBatch) {
     try {
       const base64Data = (baseUrl || createSampleDataUrl('SOURCE', 36)).split(',')[1] || '';
       const mimeType = (baseUrl || '').startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
@@ -590,16 +825,143 @@ async function callGeminiImageVariation(baseUrl, promptText, variationIndex, tot
           }
         }
       } else {
-        console.warn('Gemini API error:', resp.status, await resp.text());
+        const errText = await resp.text();
+        console.warn('Gemini API error:', resp.status, errText);
+        if (resp.status === 429) {
+          quotaExhaustedInBatch = true;
+          showToast('Kuota Gemini API habis (429 / limit 0). Memakai mode lokal.', 'error');
+        } else {
+          showToast(`API gagal (${resp.status}). Memakai mode lokal.`, 'error');
+        }
       }
     } catch (err) {
       console.warn('Gemini API request failed:', err);
+      showToast('Koneksi ke API gagal. Memakai mode lokal.', 'error');
     }
   }
 
-  return await renderStyledVariationCanvas(baseUrl || createSampleDataUrl('KARYA STUDIO', 36), variationIndex, `${styleTag} (Local)`);
+  const modeTag = quotaExhaustedInBatch ? 'Fallback Local' : 'Local Preview';
+  return await renderStyledVariationCanvas(
+    baseUrl || createSampleDataUrl('KARYA STUDIO', 36),
+    variationIndex,
+    `${styleTag} • ${modeTag}`,
+    promptText
+  );
 }
 
+// ==================== FACE SWAP WORKFLOW ====================
+function initFaceSwapTargetPresets() {
+  const box = document.getElementById('faceSwapTargetPresets');
+  if (!box) return;
+  box.innerHTML = FACESWAP_TARGET_TEMPLATES.map((t, idx) => `
+    <button type="button" onclick="selectFaceSwapTargetPreset(${idx})"
+      class="rounded border border-gray-700 bg-elevated px-2 py-0.5 text-[10px] text-gray-300 hover:border-gold">
+      ${t.label}
+    </button>
+  `).join('');
+  selectFaceSwapTargetPreset(0);
+}
+
+function selectFaceSwapTargetPreset(idx) {
+  const tpl = FACESWAP_TARGET_TEMPLATES[idx] || FACESWAP_TARGET_TEMPLATES[0];
+  state.faceswap.targetLabel = tpl.label;
+  state.faceswap.targetUrl = createSampleDataUrl(tpl.tag, tpl.hue);
+  showToast(`Target kostum dipilih: ${tpl.label}`);
+}
+
+function handleFaceSwapTargetUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.faceswap.targetUrl = e.target.result;
+    state.faceswap.targetLabel = file.name;
+    showToast(`Foto target "${file.name}" dimuat`, 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function downloadFaceSwapPair(filename, url) {
+  if (!url) return showToast('Gambar belum tersedia untuk diunduh', 'error');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+}
+
+function renderFaceSwapDraftPreview() {
+  const faceUrl = state.editor.sourceUrl;
+  const targetUrl = state.faceswap.targetUrl || createSampleDataUrl('TARGET KOSTUM', 215);
+  if (!faceUrl) return showToast('Pilih foto wajah sumber terlebih dahulu', 'error');
+
+  const faceImg = new Image();
+  const targetImg = new Image();
+  faceImg.onload = () => {
+    targetImg.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = targetImg.width || 600;
+      c.height = targetImg.height || 800;
+      const ctx = c.getContext('2d');
+
+      ctx.drawImage(targetImg, 0, 0, c.width, c.height);
+
+      const fw = Math.round(c.width * 0.24);
+      const fh = Math.round(fw * 1.25);
+      const fx = Math.round((c.width - fw) / 2);
+      const fy = Math.round(c.height * 0.23);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(fx + fw / 2, fy + fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(faceImg, fx, fy, fw, fh);
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(9, 11, 14, 0.85)';
+      ctx.fillRect(14, c.height - 40, c.width - 28, 26);
+      ctx.fillStyle = '#FBBF24';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`DRAFT FRAMING LOKAL • ${state.faceswap.targetLabel} (Bukan AI Face Swap)`, 22, c.height - 23);
+
+      const draftUrl = c.toDataURL('image/png');
+      setEditorActiveImage(draftUrl);
+      state.editor.versions.push({
+        id: `V${state.editor.versions.length}`,
+        label: `Draft Swap (${state.faceswap.targetLabel})`,
+        url: draftUrl,
+        prompt: 'Draft framing lokal sebelum/sesudah face swap',
+        time: new Date().toLocaleTimeString('id-ID')
+      });
+      renderVersionHistory();
+      showToast('Draft framing lokal ditampilkan', 'success');
+    };
+    targetImg.src = targetUrl;
+  };
+  faceImg.src = faceUrl;
+}
+
+function handleSwappedResultUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const url = e.target.result;
+    setEditorActiveImage(url);
+    state.editor.versions.push({
+      id: `V${state.editor.versions.length}`,
+      label: `Imported Swap (${file.name})`,
+      url,
+      prompt: 'Hasil face swap diimpor ke KARYA STUDIO',
+      time: new Date().toLocaleTimeString('id-ID')
+    });
+    renderVersionHistory();
+    addAuditLog('Import Hasil Face Swap', file.name);
+    showToast('Hasil face swap masuk ke KARYA STUDIO', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ==================== GENERATE & GALERI EDITOR ====================
 async function runEditorAIGeneration() {
   const btn = document.getElementById('btnGenerateAI');
   const prompt = document.getElementById('editorPromptInput')?.value.trim() || 'Studio enhancement, preserve facial identity';
@@ -1453,13 +1815,8 @@ function saveGeminiConfig() {
   localStorage.setItem('karya_gemini_key', keyVal);
   localStorage.setItem('karya_gemini_model', modelVal);
 
-  const badge = document.getElementById('apiBadge');
-  if (badge) {
-    badge.innerHTML = keyVal
-      ? `<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span>${modelVal}</span>`
-      : '<span class="h-2 w-2 rounded-full bg-amber-400"></span><span>Local Fallback</span>';
-  }
-  showToast(keyVal ? `Tersimpan: ${modelVal}` : 'API key kosong, memakai fallback lokal', 'success');
+  updateHeaderProviderBadge();
+  showToast(keyVal ? `Gemini tersimpan: ${modelVal}` : 'Gemini API key kosong, memakai fallback/provider aktif', 'success');
 }
 
 function runSystemDiagnostics() {
@@ -1468,7 +1825,7 @@ function runSystemDiagnostics() {
   const checks = [
     `[OK] 21 Layanan AI Studio terdaftar (${STUDIO_SERVICES.length} item)`,
     `[OK] Slash Command Autocomplete aktif (${SLASH_PROMPT_COMMANDS.length} perintah)`,
-    `[OK] Model AI: ${state.model} • API Key: ${state.apiKey ? 'Terpasang' : 'Fallback Lokal'}`,
+    `[OK] Provider Aktif: ${PROVIDER_BADGE_LABELS[state.activeProvider] || state.activeProvider} • Model Gemini: ${state.model}`,
     `[OK] Bulk Siswa (${state.bulk.students.length} siswa) & Kartu Pelajar siap`,
     `[OK] Proyek (${state.projects.length}) & Audit Log (${state.auditLogs.length}) aktif`,
     `[OK] Keuangan (${state.finance.length} transaksi) • Peran: ${state.role}`
@@ -1481,6 +1838,7 @@ function downloadBackupJson() {
   const payload = {
     exportedAt: new Date().toISOString(),
     role: state.role,
+    activeProvider: state.activeProvider,
     model: state.model,
     bulk: state.bulk,
     card: state.card,
@@ -1502,12 +1860,17 @@ function restoreBackupJson(event) {
   reader.onload = e => {
     try {
       const data = JSON.parse(String(e.target.result || '{}'));
+      if (data.activeProvider) state.activeProvider = data.activeProvider;
       if (data.model) state.model = data.model;
       if (Array.isArray(data.projects)) state.projects = data.projects;
       if (Array.isArray(data.finance)) state.finance = data.finance;
       if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
       if (data.bulk?.students) state.bulk.students = data.bulk.students;
       if (data.card) state.card = { ...state.card, ...data.card };
+      const provSel = document.getElementById('activeProviderDropdown');
+      if (provSel) provSel.value = state.activeProvider;
+      onActiveProviderChange();
+      updateHeaderProviderBadge();
       renderProjects();
       renderFinance();
       renderStudentTable();
@@ -1526,15 +1889,25 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
+  const provSel = document.getElementById('activeProviderDropdown');
+  const provKeyInp = document.getElementById('providerApiKeyInput');
+  const provUrlInp = document.getElementById('providerCustomUrlInput');
   const modelSel = document.getElementById('geminiModelSelect');
   const keyInp = document.getElementById('geminiApiKeyInput');
+
+  if (provSel) provSel.value = state.activeProvider;
+  if (provKeyInp && state.providerKey) provKeyInp.value = state.providerKey;
+  if (provUrlInp && state.providerCustomUrl) provUrlInp.value = state.providerCustomUrl;
   if (modelSel) modelSel.value = state.model;
   if (keyInp && state.apiKey) keyInp.value = state.apiKey;
-  saveGeminiConfig();
+
+  onActiveProviderChange();
+  updateHeaderProviderBadge();
 
   renderHomeQueue();
   renderStudioServices();
   populateEditorServiceSelect();
+  initFaceSwapTargetPresets();
   initPasFotoSliders();
   loadImageToPasFoto(createSampleDataUrl('PAS FOTO RESMI', 14));
   renderStudentTable();
